@@ -833,32 +833,6 @@ body,
   transform: scale(0.97);
 }
 
-.hero-launch-note {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.72);
-  font-family: var(--font-body);
-  font-size: var(--fs-micro);
-  line-height: var(--lh-micro);
-  text-align: center;
-}
-
-.hero-download-link {
-  color: rgba(255, 255, 255, 0.9);
-  font-family: var(--font-body);
-  font-size: var(--fs-micro);
-  line-height: var(--lh-micro);
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.45);
-  text-underline-offset: 0.2em;
-  transition: color 0.2s ease, text-decoration-color 0.2s ease;
-}
-
-.hero-download-link:hover,
-.hero-download-link:focus-visible {
-  color: #ffffff;
-  text-decoration-color: #ffffff;
-}
-
 .hero-btn-icon {
   width: 20px;
   height: 20px;

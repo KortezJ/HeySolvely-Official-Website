@@ -8,11 +8,8 @@ import { DESKTOP_DOWNLOAD_URL } from './lib/desktopDownload'
 
 export function Hero() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const [isLaunchingDesktopApp, setIsLaunchingDesktopApp] = useState(false)
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
-  const [authRedirectTo, setAuthRedirectTo] = useState<string | undefined>()
   const [session, setSession] = useState<Session | null>(null)
-  const [isAuthReady, setIsAuthReady] = useState(!supabase)
 
   const cycleWords = ['study smarter', 'solve homework', 'prepare for exams', 'learn faster']
   const [wordIndex, setWordIndex] = useState(0)
@@ -44,12 +41,10 @@ export function Hero() {
     void supabase.auth.getSession().then(({ data }) => {
       if (!isMounted) return
       setSession(data.session)
-      setIsAuthReady(true)
     })
 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
-      setIsAuthReady(true)
     })
 
     return () => {
@@ -176,26 +171,6 @@ export function Hero() {
     })
   }
 
-  const launchDesktopApp = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault()
-
-    if (supabase && isAuthReady && !session) {
-      const authUrl = new URL('/desktop-auth', window.location.origin)
-      authUrl.searchParams.set('protocol', window.location.protocol === 'https:' ? 'heysolvely' : 'heysolvely-dev')
-      authUrl.searchParams.set('view', 'sign-in')
-      setAuthRedirectTo(authUrl.toString())
-      setAuthMode('sign-in')
-      return
-    }
-
-    setIsLaunchingDesktopApp(true)
-    window.location.assign('heysolvely://start')
-
-    window.setTimeout(() => {
-      setIsLaunchingDesktopApp(false)
-    }, 4000)
-  }
-
   async function signOut() {
     if (!supabase) return
     await supabase.auth.signOut()
@@ -226,11 +201,8 @@ export function Hero() {
         session={session}
         onSignOut={() => void signOut()}
         onAuthClick={(mode) => {
-          setAuthRedirectTo(undefined)
           setAuthMode(mode)
         }}
-        onLaunchClick={launchDesktopApp}
-        isLaunching={isLaunchingDesktopApp}
       />
 
       {/* Main Hero Section with Cluely Gradient & Background */}
@@ -248,26 +220,14 @@ export function Hero() {
 
           <div className="hero-actions">
             <a
-              href="heysolvely://start"
-              className="button hero-cta-button"
-              onClick={launchDesktopApp}
-              aria-label="Get Solvely for Windows"
-            >
-              <Microsoft className="hero-btn-icon" width="18" height="18" />
-              <span>{isLaunchingDesktopApp ? 'Opening Solvely…' : 'Get for Windows'}</span>
-            </a>
-            <p className="hero-launch-note" aria-live="polite">
-              {isLaunchingDesktopApp
-                ? 'If Windows asks for permission, choose Open Solvely.'
-                : 'Launch the desktop app from this website.'}
-            </p>
-            <a
-              className="hero-download-link"
               href={DESKTOP_DOWNLOAD_URL}
+              className="button hero-cta-button"
               target="_blank"
               rel="noreferrer"
+              aria-label="Download HeySolvely for Windows"
             >
-              Download the desktop overlay <span aria-hidden="true">↗</span>
+              <Microsoft className="hero-btn-icon" width="18" height="18" />
+              <span>Get for Windows</span>
             </a>
           </div>
         </div>
@@ -680,9 +640,7 @@ export function Hero() {
       {authMode && (
         <AuthModal
           mode={authMode}
-          redirectTo={authRedirectTo}
           onClose={() => {
-            setAuthRedirectTo(undefined)
             setAuthMode(null)
           }}
           onModeChange={setAuthMode}
