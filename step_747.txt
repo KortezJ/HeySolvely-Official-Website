@@ -1,0 +1,24 @@
+Created At: 2026-11-19T01:16:41-06:00
+Completed At: 2026-11-19T01:16:41-06:00
+Created At: 2026-11-19T01:16:41-06:00
+Completed At: 2026-11-19T01:16:41-06:00
+Showing lines 1-19 of 19
+1: import { StrictMode } from 'react'
+2: import { createRoot } from 'react-dom/client'
+3: import { BrowserRouter } from 'react-router-dom'
+4: import App from './App.tsx'
+5: import './index.css'
+6: import '@fontsource/open-runde/400.css'
+7: import '@fontsource/open-runde/500.css'
+8: import '@fontsource/open-runde/600.css'
+9: import '@fontsource/open-runde/700.css'
+10: import '@fontsource/geist-sans/400.css'
+11: import '@fontsource/geist-sans/500.css'
+12: 
+13: createRoot(document.getElementById('root')!).render(
+14:   <StrictMode>
+15:     <BrowserRouter>
+16:       <App />
+17:     </BrowserRouter>
+18:   </StrictMode>,
+19: )

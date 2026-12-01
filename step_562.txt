@@ -1,0 +1,18 @@
+Created At: 2026-11-19T00:28:36-06:00
+Completed At: 2026-11-19T00:28:36-06:00
+Created At: 2026-11-19T00:28:36-06:00
+Completed At: 2026-11-19T00:28:36-06:00
+Showing lines 1-13 of 13
+1: import { StrictMode } from 'react'
+2: import { createRoot } from 'react-dom/client'
+3: import { BrowserRouter } from 'react-router-dom'
+4: import App from './App.tsx'
+5: import './index.css'
+6: 
+7: createRoot(document.getElementById('root')!).render(
+8:   <StrictMode>
+9:     <BrowserRouter>
+10:       <App />
+11:     </BrowserRouter>
+12:   </StrictMode>,
+13: )

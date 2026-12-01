@@ -1,0 +1,272 @@
+/* -------------------------------------------------------------
+   Wonderlist-Style Floating Rounded Center Navbar
+   ------------------------------------------------------------- */
+.wl-nav-wrapper {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px;
+  pointer-events: none;
+}
+
+.wl-nav-container {
+  pointer-events: auto;
+  position: relative;
+  width: 100%;
+  max-width: 840px;
+  height: 56px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px 0 18px;
+  background-color: #ffffff;
+  border: 1px solid #e3e7ed;
+  box-shadow:
+    0 0 0 1px rgba(34, 53, 84, 0.025),
+    0 2px 5px rgba(34, 53, 84, 0.06),
+    0 10px 24px rgba(34, 53, 84, 0.09);
+}
+
+.wl-nav-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: #ffffff;
+  z-index: 0;
+}
+
+.wl-nav-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+/* Brand */
+.wl-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  text-decoration: none;
+  color: #1f2937;
+  padding: 0;
+}
+
+.wl-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #2f78ed;
+  color: #ffffff;
+}
+
+.wl-brand-name {
+  font-family: "Open Runde", -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #25334a;
+}
+
+/* Center Links */
+.wl-nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  gap: 4px;
+  height: 100%;
+}
+
+.wl-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: #3f454d;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.wl-link-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background-color: #f2f4f7;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: -1;
+}
+
+.wl-nav-link:hover {
+  color: #20252b;
+}
+
+.wl-nav-link:hover .wl-link-bg {
+  opacity: 1;
+}
+
+/* Right Buttons */
+.wl-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.wl-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: #3f454d;
+  background-color: #ffffff;
+  border: 1px solid #edf0f4;
+  border-radius: 8px;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  transition: all 0.2s ease;
+}
+
+.wl-btn-secondary:hover {
+  background-color: #f8fafc;
+  color: #20252b;
+}
+
+.wl-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: #ffffff;
+  background-color: #2f78ed;
+  border-radius: 8px;
+  text-decoration: none;
+  box-shadow: 0 2px 4px rgba(47, 120, 237, 0.22);
+  transition: all 0.2s ease;
+}
+
+.wl-btn-primary:hover {
+  background-color: #226ce0;
+  transform: translateY(-1px);
+}
+
+/* Mobile menu trigger */
+.wl-menu-button {
+  display: none;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #252a31;
+  cursor: pointer;
+}
+
+.wl-menu-button span {
+  display: block;
+  width: 17px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.wl-menu-button:hover {
+  background: #f2f4f7;
+}
+
+@media (max-width: 900px) {
+  .wl-nav-container {
+    padding: 0 12px 0 16px;
+  }
+
+  .wl-nav-links {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px;
+    border: 1px solid #e3e7ed;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(34, 53, 84, 0.1);
+  }
+
+  .wl-nav-links.wl-nav-links-open {
+    display: flex;
+  }
+
+  .wl-nav-link {
+    justify-content: flex-start;
+    padding: 12px 14px;
+  }
+
+  .wl-nav-actions {
+    margin-left: auto;
+  }
+
+  .wl-btn-secondary {
+    display: none;
+  }
+
+  .wl-menu-button {
+    display: inline-flex;
+    margin-left: 2px;
+  }
+}
+
+@media (max-width: 560px) {
+  .wl-nav-wrapper {
+    padding: 0 14px;
+  }
+
+  .wl-nav-container {
+    padding-left: 14px;
+  }
+
+  .wl-brand-name {
+    font-size: 13px;
+  }
+
+  .wl-btn-primary {
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+}
