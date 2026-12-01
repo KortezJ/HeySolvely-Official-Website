@@ -1,5 +1,5 @@
 export default {
-  root: 'C:/Users/Kortez/Desktop/Mock Design',
+  root: 'C:/Users/Kortez/Desktop/Solvely/Mock Design',
   resolve: {
     alias: {
       react: 'C:/Users/Kortez/Desktop/Vis-Website/node_modules/react',
