@@ -9,6 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview"
   },
+  "engines": {
+    "node": "26.x"
+  },
   "dependencies": {
     "@fontsource/geist-sans": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
