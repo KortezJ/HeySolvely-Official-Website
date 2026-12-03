@@ -6,6 +6,7 @@ import { DESKTOP_DOWNLOAD_URL } from './lib/desktopDownload'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 type HandoffState = 'ready' | 'returning' | 'closed' | 'error'
+type SessionCheckState = 'checking' | 'ready'
 
 function makeDesktopHandoffUrl(session: Session, protocol: 'heysolvely' | 'heysolvely-dev') {
   const params = new URLSearchParams({
@@ -28,6 +29,7 @@ export function DesktopAuthPage() {
   const [modalOpen, setModalOpen] = useState(true)
   const [authMode, setAuthMode] = useState<AuthMode>(requestedView)
   const [state, setState] = useState<HandoffState>('ready')
+  const [sessionCheckState, setSessionCheckState] = useState<SessionCheckState>('checking')
   const [error, setError] = useState<string | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [handoffUrl, setHandoffUrl] = useState<string | null>(null)
@@ -60,6 +62,7 @@ export function DesktopAuthPage() {
     }
 
     if (!isSupabaseConfigured || !supabase) {
+      setSessionCheckState('ready')
       setState('error')
       setError('Supabase is not configured for this website environment.')
       return () => {
@@ -70,19 +73,26 @@ export function DesktopAuthPage() {
     void supabase.auth.getSession().then(({ data, error: sessionError }) => {
       if (!mounted) return
       if (sessionError) {
+        setSessionCheckState('ready')
         setState('error')
         setError(sessionError.message)
         return
       }
       setSession(data.session)
       handoffSession(data.session)
+      setSessionCheckState('ready')
     })
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
-      window.setTimeout(() => handoffSession(session), 0)
+      if (_event === 'INITIAL_SESSION') return
+      if (session?.access_token && session.refresh_token) {
+        window.setTimeout(() => handoffSession(session), 0)
+      } else {
+        setSessionCheckState('ready')
+      }
     })
 
     return () => {
@@ -131,6 +141,8 @@ export function DesktopAuthPage() {
     .slice(0, 2)
     .toUpperCase()
 
+  const checkingSession = sessionCheckState === 'checking'
+
   return (
     <main className="desktop-auth-page" aria-live="polite">
       {session ? (
@@ -148,6 +160,8 @@ export function DesktopAuthPage() {
         <h1>
           {state === 'returning'
             ? 'Opening HeySolvely'
+            : checkingSession
+              ? 'Checking your account'
             : state === 'error'
               ? 'HeySolvely could not open'
               : 'Sign in to HeySolvely'}
@@ -155,6 +169,8 @@ export function DesktopAuthPage() {
         <p>
           {state === 'returning' && handoffUrl ? (
             <>If the app has not opened, <a href={handoffUrl} onClick={handleOpenDesktop}>click here</a>.</>
+          ) : checkingSession ? (
+            'Looking for an existing HeySolvely session…'
           ) : state === 'error' && error ? (
             error
           ) : state === 'closed' ? (
@@ -175,7 +191,7 @@ export function DesktopAuthPage() {
         <a href={DESKTOP_DOWNLOAD_URL}>Download HeySolvely</a>
       </footer>
 
-      {modalOpen && state !== 'returning' && state !== 'error' ? (
+      {!checkingSession && modalOpen && state !== 'returning' && state !== 'error' ? (
         <AuthModal
           mode={authMode}
           onClose={handleClose}
