@@ -305,6 +305,41 @@ body,
   background-color: rgb(241, 241, 241);
 }
 
+.download-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: max-content;
+  padding: 0;
+  color: rgb(74, 67, 64);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.13px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.download-link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.download-link:active {
+  transform: none;
+}
+
+.download-link svg {
+  flex-shrink: 0;
+}
+
 .shotbase-primary-btn {
   cursor: pointer;
   height: 34px;
@@ -810,27 +845,15 @@ body,
   margin-bottom: 3rem;
 }
 
-/* Primary hero CTA - Cluely shaped rounded-[10px] button */
-.hero-cta-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 24px;
+/* Plain hero download link */
+.hero-download-link {
+  color: #ffffff;
   font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.13px;
-  border-radius: 10px !important;
-  min-height: 44px;
-  transition: transform 0.16s ease-out, background-color 0.2s ease, box-shadow 0.2s ease;
+  line-height: 24px;
 }
 
-.hero-cta-button:hover {
-  transform: scale(1.02);
-}
-
-.hero-cta-button:active {
-  transform: scale(0.97);
+.hero-download-link:hover {
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .hero-btn-icon {

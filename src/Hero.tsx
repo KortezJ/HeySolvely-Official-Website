@@ -221,7 +221,7 @@ export function Hero() {
           <div className="hero-actions">
             <a
               href={DESKTOP_DOWNLOAD_URL}
-              className="button hero-cta-button"
+              className="download-link hero-download-link"
               target="_blank"
               rel="noreferrer"
               aria-label="Download HeySolvely for Windows"

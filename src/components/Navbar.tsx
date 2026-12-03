@@ -283,7 +283,7 @@ export function Navbar({
 
                 <a
                   href={DESKTOP_DOWNLOAD_URL}
-                  className="shotbase-primary-btn"
+                  className="download-link"
                   target="_blank"
                   rel="noreferrer"
                   onClick={handleLinkClick}
@@ -418,7 +418,7 @@ export function Navbar({
 
                   <a
                     href={DESKTOP_DOWNLOAD_URL}
-                    className="shotbase-primary-btn mobile-full"
+                    className="download-link"
                     target="_blank"
                     rel="noreferrer"
                     onClick={handleLinkClick}
