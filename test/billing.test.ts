@@ -16,7 +16,7 @@ const env = {
 const userId = 'ba2cbb66-7b04-4b7a-8a43-b6d6f1ee0001'
 const customerId = 'cus_fixture'
 const headers = { Authorization: 'Bearer test-access-token', 'Content-Type': 'application/json' }
-const user = { id: userId, app_metadata: { solvely_stripe_test_customer: customerId } }
+const user = { id: userId, email: 'student@example.com', app_metadata: {} }
 const customer = { id: customerId, livemode: false, metadata: { solvely_user_id: userId } }
 
 function stripeList(data: unknown[]) {
@@ -39,6 +39,8 @@ test('annual checkout uses the server price and binds it to the signed-in user',
       case '/auth/v1/user':
         assert.equal(new Headers(init?.headers).get('Authorization'), headers.Authorization)
         return Response.json(user)
+      case '/v1/customers/search':
+        return stripeList([customer])
       case '/v1/prices/price_annual':
         return Response.json({ active: true, livemode: false, currency: 'usd', unit_amount: 17999, recurring: { interval: 'year', interval_count: 1 } })
       case `/v1/customers/${customerId}`:
@@ -70,6 +72,7 @@ test('desktop access requires an active subscription with a paid invoice', async
     const url = new URL(input instanceof Request ? input.url : input)
     switch (url.pathname) {
       case '/auth/v1/user': return Response.json(user)
+      case '/v1/customers/search': return stripeList([customer])
       case `/v1/customers/${customerId}`: return Response.json(customer)
       case '/v1/subscriptions':
         return stripeList([{
@@ -83,7 +86,7 @@ test('desktop access requires an active subscription with a paid invoice', async
   const passStatus = () => handleBilling('pass-status', new Request('http://localhost/api/pass-status', { headers }), env)
   assert.deepEqual(await (await passStatus()).json(), { pass: null })
   invoiceStatus = 'paid'
-  assert.deepEqual(await (await passStatus()).json(), { pass: { tier: 'pro', status: 'active' } })
+  assert.deepEqual(await (await passStatus()).json(), { pass: { tier: 'pro', status: 'active', plan: 'monthly' } })
 })
 
 test('checkout requires authentication and the webhook requires a valid signature', async () => {
@@ -105,7 +108,6 @@ test('checkout requires authentication and the webhook requires a valid signatur
 })
 
 test('a signed renewal webhook reconciles access to the verified Solvely account', async (t) => {
-  let savedMetadata: unknown
   t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : input)
     switch (url.pathname) {
@@ -113,15 +115,6 @@ test('a signed renewal webhook reconciles access to the verified Solvely account
         return Response.json({ customer: customerId, metadata: { solvely_user_id: userId } })
       case `/v1/customers/${customerId}`:
         return Response.json(customer)
-      case `/auth/v1/admin/users/${userId}`:
-        if (init?.method === 'PUT') savedMetadata = JSON.parse(String(init.body)).app_metadata
-        return Response.json(user)
-      case '/v1/subscriptions':
-        return stripeList([{
-          metadata: { solvely_user_id: userId },
-          latest_invoice: { status: 'paid' },
-          items: { data: [{ price: { id: 'price_quarterly' }, current_period_end: Math.floor(Date.now() / 1000) + 3600 }] },
-        }])
       default:
         throw new Error(`Unexpected URL ${url.href}`)
     }
@@ -144,5 +137,4 @@ test('a signed renewal webhook reconciles access to the verified Solvely account
     body,
   }), env)
   assert.equal(result.status, 204)
-  assert.deepEqual(savedMetadata, { solvely_stripe_test_pass: { tier: 'pro', status: 'active' } })
 })

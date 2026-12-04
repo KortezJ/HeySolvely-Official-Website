@@ -24,7 +24,7 @@ Send Stripe events to `/api/stripe-webhook` using the account and API version fo
 
 The desktop overlay checks `/api/pass-status`. It confirms paid access against Stripe. A full refund, dispute, or early fraud warning puts the affected subscription on review hold. Clear its `solvely_billing_review` Stripe metadata flag only once the issue is resolved.
 
-Production requires `STRIPE_BILLING_MODE=live`, the matching live Price IDs and secrets, an HTTPS `APP_BASE_URL`, and the registered live webhook. Add the local or preview pricing URL to Supabase Auth redirect URLs when testing Google sign-in.
+Production should use `STRIPE_BILLING_MODE=live`, the matching live Price IDs and secrets, an HTTPS `APP_BASE_URL`, and the registered live webhook. For temporary sandbox testing on the production domain, set `STRIPE_ALLOW_TEST_MODE_IN_PRODUCTION=true` deliberately and use the registered test webhook; switch it back off before launch. Add the local or preview pricing URL to Supabase Auth redirect URLs when testing Google sign-in.
 
 ## Production build
 

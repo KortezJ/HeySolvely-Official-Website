@@ -4,7 +4,7 @@ import { billingPlans, type BillingPlanId } from '../src/lib/billingPlans.ts'
 
 type Environment = Record<string, string | undefined>
 type BillingRoute = 'checkout' | 'pass-status' | 'stripe-webhook'
-type Pass = { tier: 'pro'; status: 'active' } | null
+type Pass = { tier: 'pro'; status: 'active'; plan: BillingPlanId } | null
 
 const noStore = { 'Cache-Control': 'no-store' }
 const desktopCors = {
@@ -17,13 +17,20 @@ const subscriptionStatuses = new Set(['active', 'trialing', 'incomplete', 'past_
 
 function getBillingContext(env: Environment) {
   const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL
-  const supabaseKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY
+  // Billing only needs Supabase to validate the bearer token. Customer and
+  // pass state live in Stripe, so the server does not need an Auth admin key.
+  const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY
+    || env.VITE_SUPABASE_PUBLISHABLE_KEY
+    || env.VITE_SUPABASE_ANON_KEY
+    || env.SUPABASE_SECRET_KEY
+    || env.SUPABASE_SERVICE_ROLE_KEY
   const stripeKey = env.STRIPE_SECRET_KEY
   const webhookSecret = env.STRIPE_WEBHOOK_SECRET
   const live = env.STRIPE_BILLING_MODE === 'live'
+  const allowTestModeInProduction = env.STRIPE_ALLOW_TEST_MODE_IN_PRODUCTION === 'true'
   if (!supabaseUrl || !supabaseKey || !stripeKey || !webhookSecret) return null
   if (!new RegExp(`^(rk|sk)_${live ? 'live' : 'test'}_`).test(stripeKey)) return null
-  if (env.VERCEL_ENV === 'production' && !live) return null
+  if (env.VERCEL_ENV === 'production' && !live && !allowTestModeInProduction) return null
 
   return {
     supabase: createClient(supabaseUrl, supabaseKey, {
@@ -34,12 +41,10 @@ function getBillingContext(env: Environment) {
       maxNetworkRetries: 2,
     }),
     priceIds: {
-      monthly: env.STRIPE_MONTHLY_PRICE_ID,
-      quarterly: env.STRIPE_QUARTERLY_PRICE_ID,
-      annual: env.STRIPE_ANNUAL_PRICE_ID,
+      monthly: env.STRIPE_MONTHLY_PRICE_ID || env.STRIPE_PRICE_MONTHLY,
+      quarterly: env.STRIPE_QUARTERLY_PRICE_ID || env.STRIPE_PRICE_QUARTERLY,
+      annual: env.STRIPE_ANNUAL_PRICE_ID || env.STRIPE_PRICE_ANNUAL,
     },
-    customerKey: live ? 'solvely_stripe_live_customer' : 'solvely_stripe_test_customer',
-    passKey: live ? 'solvely_stripe_live_pass' : 'solvely_stripe_test_pass',
     live,
     webhookSecret,
     appUrl: env.APP_BASE_URL,
@@ -61,19 +66,27 @@ async function getUser(request: Request, context: BillingContext) {
 }
 
 async function getCustomer(context: BillingContext, user: User) {
-  const id = user.app_metadata[context.customerKey]
-  if (typeof id !== 'string') return null
-  const customer = await context.stripe.customers.retrieve(id)
-  if (customer.deleted || customer.livemode !== context.live || customer.metadata.solvely_user_id !== user.id) return null
-  return customer
-}
-
-async function linkCustomer(context: BillingContext, user: User, customerId: string) {
-  if (user.app_metadata[context.customerKey] === customerId) return
-  const { error } = await context.supabase.auth.admin.updateUserById(user.id, {
-    app_metadata: { [context.customerKey]: customerId },
+  const matches = context.stripe.customers.search({
+    query: `metadata['solvely_user_id']:'${user.id}'`,
+    limit: 10,
   })
-  if (error) throw error
+  for await (const customer of matches) {
+    if (!customer.deleted && customer.livemode === context.live && customer.metadata.solvely_user_id === user.id) {
+      return customer
+    }
+  }
+
+  // The email fallback also finds customers created before metadata search was
+  // enabled, while the metadata check prevents account crossover.
+  if (user.email) {
+    const customers = context.stripe.customers.list({ email: user.email, limit: 100 })
+    for await (const customer of customers) {
+      if (!customer.deleted && customer.livemode === context.live && customer.metadata.solvely_user_id === user.id) {
+        return customer
+      }
+    }
+  }
+  return null
 }
 
 async function getPass(context: BillingContext, customerId: string, userId: string): Promise<Pass> {
@@ -88,8 +101,14 @@ async function getPass(context: BillingContext, customerId: string, userId: stri
     if (subscription.metadata.solvely_user_id !== userId
       || subscription.metadata.solvely_billing_review === 'true'
       || typeof invoice !== 'object' || invoice?.status !== 'paid') continue
-    if (subscription.items.data.some((item) => allowedPrices.includes(item.price.id)
-      && item.current_period_end * 1000 > Date.now())) return { tier: 'pro', status: 'active' }
+    const paidPlan = subscription.items.data
+      .map((item) => ({
+        plan: (Object.entries(context.priceIds).find(([, id]) => id === item.price.id)?.[0] || null) as BillingPlanId | null,
+        currentPeriodEnd: item.current_period_end,
+      }))
+      .find((item) => item.plan && allowedPrices.includes(context.priceIds[item.plan]!)
+        && item.currentPeriodEnd * 1000 > Date.now())
+    if (paidPlan?.plan) return { tier: 'pro', status: 'active', plan: paidPlan.plan }
   }
   return null
 }
@@ -125,7 +144,6 @@ async function startCheckout(request: Request, context: BillingContext, user: Us
       { metadata: { solvely_user_id: user.id } },
       { idempotencyKey: `solvely-customer-${user.id}` },
     )
-    await linkCustomer(context, user, customer.id)
   }
 
   const subscriptions = context.stripe.subscriptions.list({ customer: customer.id, status: 'all' })
@@ -159,20 +177,12 @@ async function reconcileSubscription(context: BillingContext, subscriptionId: st
   const customerId = objectId(subscription.customer)
   if (!userId || !customerId) return
 
-  const { data, error } = await context.supabase.auth.admin.getUserById(userId)
-  if (error?.status === 404) return
-  if (error) throw error
-  if (!data.user || (await getCustomer(context, data.user))?.id !== customerId) return
+  const customer = await context.stripe.customers.retrieve(customerId)
+  if (customer.deleted || customer.livemode !== context.live || customer.metadata.solvely_user_id !== userId) return
 
   if (holdForReview) {
     await context.stripe.subscriptions.update(subscriptionId, { metadata: { solvely_billing_review: 'true' } })
   }
-
-  const pass = await getPass(context, customerId, userId)
-  const { error: updateError } = await context.supabase.auth.admin.updateUserById(userId, {
-    app_metadata: { [context.passKey]: pass },
-  })
-  if (updateError) throw updateError
 }
 
 async function handleWebhook(request: Request, context: BillingContext) {
@@ -203,6 +213,7 @@ async function handleWebhook(request: Request, context: BillingContext) {
     case 'invoice.paid':
     case 'invoice.payment_failed':
       subscriptionId = objectId(event.data.object.parent?.subscription_details?.subscription)
+        || objectId((event.data.object as Stripe.Invoice & { subscription?: string | { id: string } }).subscription)
       break
     case 'charge.refunded':
       if (event.data.object.refunded) reviewChargeId = event.data.object.id
