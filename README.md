@@ -11,6 +11,21 @@ npm run dev
 
 Set the Supabase URL and publishable key in `.env.local`. Environment files and generated `dist/` output are ignored.
 
+## Stripe subscriptions
+
+Copy the billing settings from `.env.example` to `.env.local` for sandbox development. Set the Stripe sandbox API key and webhook signing secret, the Supabase server secret for the same Auth project, and `APP_BASE_URL` for the website. The example Price IDs belong to the HeySolvely sandbox. Keep the Stripe and Supabase server secrets out of `VITE_` variables.
+
+Send Stripe events to `/api/stripe-webhook` using the account and API version for the corresponding environment. For local development, forward the events with Stripe CLI and use its signing secret. Subscribe the endpoint to:
+
+- `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`
+- `customer.subscription.created`, `customer.subscription.updated`, and `customer.subscription.deleted`
+- `invoice.paid` and `invoice.payment_failed`
+- `charge.refunded`, `charge.dispute.created`, and `radar.early_fraud_warning.created`
+
+The desktop overlay checks `/api/pass-status`. It confirms paid access against Stripe. A full refund, dispute, or early fraud warning puts the affected subscription on review hold. Clear its `solvely_billing_review` Stripe metadata flag only once the issue is resolved.
+
+Production requires `STRIPE_BILLING_MODE=live`, the matching live Price IDs and secrets, an HTTPS `APP_BASE_URL`, and the registered live webhook. Add the local or preview pricing URL to Supabase Auth redirect URLs when testing Google sign-in.
+
 ## Production build
 
 ```text

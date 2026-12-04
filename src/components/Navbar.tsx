@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import type { AuthMode } from './AuthModal'
-import { DESKTOP_DOWNLOAD_URL } from '../lib/desktopDownload'
 
 interface NavbarProps {
   session: Session | null
@@ -29,10 +28,10 @@ export function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [hoveredCard, setHoveredCard] = useState<string | null>(null)
 
-  const navRef = useRef<HTMLDivElement>(null)
-  const bodyRef = useRef<HTMLDivElement>(null)
+  const featuresTriggerRef = useRef<HTMLButtonElement>(null)
+  const openedByHover = useRef(false)
   const closeTimeoutRef = useRef<number | null>(null)
-  const [contentHeight, setContentHeight] = useState<number | undefined>(undefined)
+  const [highlight, setHighlight] = useState({ left: 0, width: 0, visible: false })
 
   const clearCloseTimeout = () => {
     if (closeTimeoutRef.current) {
@@ -46,22 +45,30 @@ export function Navbar({
     setIsOpen(true)
   }
 
+  const highlightNavItem = (event: React.MouseEvent<HTMLElement>) => {
+    const { offsetLeft, offsetWidth } = event.currentTarget
+    setHighlight({ left: offsetLeft, width: offsetWidth, visible: true })
+  }
+
   const handleMouseLeave = () => {
     clearCloseTimeout()
-    // 150ms buffer matching Shotbase
     closeTimeoutRef.current = window.setTimeout(() => {
       setIsOpen(false)
+      openedByHover.current = false
       setHoveredCard(null)
     }, 150)
   }
 
-  const toggleOpen = () => {
+  const toggleOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     clearCloseTimeout()
-    setIsOpen((prev) => !prev)
+    const keepHoverOpen = event.detail > 0 && openedByHover.current
+    openedByHover.current = false
+    setIsOpen((prev) => keepHoverOpen || !prev)
   }
 
   const handleLinkClick = () => {
     clearCloseTimeout()
+    openedByHover.current = false
     setIsOpen(false)
     setMobileMenuOpen(false)
   }
@@ -71,39 +78,27 @@ export function Navbar({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         clearCloseTimeout()
+        if (document.activeElement?.closest('#features-menu')) {
+          featuresTriggerRef.current?.focus()
+        }
+        openedByHover.current = false
         setIsOpen(false)
         setMobileMenuOpen(false)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
-
-  // Auto-measure height using ResizeObserver (identical to Shotbase NavSurface)
-  useEffect(() => {
-    const bodyEl = bodyRef.current
-    if (!bodyEl) return
-
-    const measure = () => {
-      // 6px padding top + 6px padding bottom = 12px
-      setContentHeight(bodyEl.scrollHeight + 12)
-    }
-
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(bodyEl)
-
     return () => {
-      observer.disconnect()
+      clearCloseTimeout()
+      window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [isOpen, mobileMenuOpen])
+  }, [])
 
   const features: FeatureItem[] = [
     {
       name: 'Capture',
       title: 'Instant Capture',
       description: 'Screenshots and exam captures, solved in real-time.',
-      href: '#features',
+      href: '/#features',
       bg: 'rgba(0, 162, 255, 0.1)',
       hoverBg: 'rgba(0, 162, 255, 0.4)',
       badgeBg: 'rgb(116, 212, 255)',
@@ -120,7 +115,7 @@ export function Navbar({
       name: 'Editor',
       title: 'Step-by-Step AI',
       description: 'Detailed mathematical proofs, reasoning, and solutions.',
-      href: '#features',
+      href: '/#features',
       bg: 'rgba(255, 162, 0, 0.1)',
       hoverBg: 'rgba(255, 162, 0, 0.4)',
       badgeBg: 'rgb(255, 204, 102)',
@@ -135,7 +130,7 @@ export function Navbar({
       name: 'Dashboard',
       title: 'Study Vault',
       description: 'Keep every problem, solution, and review set organized.',
-      href: '#features',
+      href: '/#features',
       bg: 'rgba(0, 255, 72, 0.1)',
       hoverBg: 'rgba(0, 255, 72, 0.3)',
       badgeBg: 'rgb(102, 255, 153)',
@@ -152,7 +147,7 @@ export function Navbar({
       name: 'Local AI',
       title: 'Private AI',
       description: 'Runs discreetly and privately in the background on your device.',
-      href: '#undetectability',
+      href: '/#undetectability',
       bg: 'rgb(40, 40, 65)',
       hoverBg: 'rgb(62, 62, 128)',
       badgeBg: 'rgb(168, 140, 255)',
@@ -166,7 +161,7 @@ export function Navbar({
       name: 'Share',
       title: 'Share & Export',
       description: 'Export solutions to PDF, LaTeX, or share with classmates.',
-      href: '#features',
+      href: '/#features',
       bg: 'rgba(255, 0, 0, 0.1)',
       hoverBg: 'rgba(255, 0, 0, 0.4)',
       badgeBg: 'rgb(255, 128, 128)',
@@ -182,7 +177,7 @@ export function Navbar({
       name: 'Web capture',
       title: 'Universal Helper',
       description: 'Works across Canvas, Blackboard, WebAssign, and desktop apps.',
-      href: '#features',
+      href: '/#features',
       bg: 'rgba(255, 255, 255, 0.1)',
       hoverBg: 'rgba(255, 255, 255, 0.4)',
       badgeBg: 'rgb(255, 255, 255)',
@@ -201,35 +196,50 @@ export function Navbar({
       {/* Desktop Navigation */}
       <div
         className="shotbase-desktop-nav"
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
       >
-        <div
-          ref={navRef}
-          className={`shotbase-nav-surface ${isOpen ? 'is-open' : 'is-closed'}`}
-          style={{
-            height: isOpen ? (contentHeight ? `${contentHeight}px` : 'auto') : '54px'
-          }}
-        >
-          <div ref={bodyRef} className="shotbase-nav-body">
+        <div className="shotbase-nav-surface">
+          <div className="shotbase-nav-body">
             {/* Top Main Row */}
             <div className="shotbase-nav-main-row">
               {/* Brand Logo */}
               <a href="/" className="shotbase-brand-link" aria-label="Solvely home" onClick={handleLinkClick}>
-                <span className="shotbase-brand-icon" aria-hidden="true">
-                  <span className="shotbase-brand-letter hs-letter-h">H</span>
-                  <span className="shotbase-brand-letter hs-letter-s">S</span>
-                </span>
                 <span className="shotbase-brand-text">Solvely</span>
               </a>
 
               {/* Center Menu Links */}
-              <nav className="shotbase-links-group" aria-label="Main Navigation">
+              <nav
+                className="shotbase-links-group"
+                aria-label="Main Navigation"
+                onMouseLeave={() => setHighlight((previous) => ({ ...previous, visible: false }))}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) handleMouseLeave()
+                }}
+              >
+                <span
+                  className="shotbase-nav-highlight"
+                  aria-hidden="true"
+                  style={{
+                    opacity: highlight.visible ? 1 : 0,
+                    width: highlight.width,
+                    transform: `translateX(${highlight.left}px)`,
+                  }}
+                />
+                <a href="/#undetectability" className="shotbase-nav-link" onMouseEnter={highlightNavItem} onClick={handleLinkClick}>
+                  Undetectability
+                </a>
                 <button
+                  ref={featuresTriggerRef}
                   type="button"
                   className={`shotbase-nav-button ${isOpen ? 'active' : ''}`}
                   onClick={toggleOpen}
+                  onMouseEnter={(event) => {
+                    highlightNavItem(event)
+                    if (!isOpen) openedByHover.current = true
+                    handleMouseEnter()
+                  }}
+                  onMouseLeave={handleMouseLeave}
                   aria-expanded={isOpen}
+                  aria-controls="features-menu"
                   aria-label="Features"
                 >
                   <span>Features</span>
@@ -246,12 +256,54 @@ export function Navbar({
                   </div>
                 </button>
 
-                <a href="#pricing" className="shotbase-nav-link" onClick={handleLinkClick}>
+                {/* Dropdown Contents Panel */}
+                <div
+                  id="features-menu"
+                  className={`shotbase-dropdown-panel ${isOpen ? 'show' : ''}`}
+                  inert={!isOpen}
+                  onFocus={clearCloseTimeout}
+                  onMouseEnter={handleMouseEnter}
+                  onMouseLeave={handleMouseLeave}
+                >
+                  <div className="shotbase-dropdown-contents">
+                    {/* 6 Feature Cards Grid */}
+                    <div className="shotbase-features-grid">
+                      {features.map((item) => (
+                        <a
+                          key={item.name}
+                          href={item.href}
+                          className="shotbase-feature-card"
+                          style={{
+                            backgroundColor:
+                              hoveredCard === item.name ? item.hoverBg : item.bg
+                          }}
+                          onMouseEnter={() => setHoveredCard(item.name)}
+                          onMouseLeave={() => setHoveredCard(null)}
+                          onClick={handleLinkClick}
+                        >
+                          <div
+                            className="shotbase-feature-badge"
+                            style={{ backgroundColor: item.badgeBg }}
+                          >
+                            {item.icon}
+                          </div>
+                          <div className="shotbase-feature-info">
+                            <div className="shotbase-feature-title">{item.title}</div>
+                            <div className="shotbase-feature-desc">{item.description}</div>
+                          </div>
+                        </a>
+                      ))}
+                    </div>
+
+                  </div>
+                </div>
+
+                <a href="/pricing" className="shotbase-nav-link" onMouseEnter={highlightNavItem} onClick={handleLinkClick}>
                   Pricing
                 </a>
 
-                <a href="#undetectability" className="shotbase-nav-link" onClick={handleLinkClick}>
-                  FAQ
+                <a href="/blog" className="shotbase-nav-link" onMouseEnter={highlightNavItem} onClick={handleLinkClick}>
+                  Blog
                 </a>
               </nav>
 
@@ -281,54 +333,6 @@ export function Navbar({
                   </button>
                 )}
 
-                <a
-                  href={DESKTOP_DOWNLOAD_URL}
-                  className="download-link"
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={handleLinkClick}
-                  aria-label="Download HeySolvely for Windows"
-                >
-                  <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor">
-                    <path d="M9.11719 3.73438C9.22656 3.73438 9.39583 3.7474 9.625 3.77344C9.85938 3.79427 10.125 3.85156 10.4219 3.94531C10.7188 4.03906 11.0208 4.1901 11.3281 4.39844C11.6354 4.60677 11.9193 4.89844 12.1797 5.27344C12.1536 5.28906 12.0547 5.35938 11.8828 5.48438C11.7161 5.60938 11.526 5.79167 11.3125 6.03125C11.099 6.26562 10.9115 6.5651 10.75 6.92969C10.5938 7.28906 10.5156 7.71875 10.5156 8.21875C10.5156 8.79167 10.6146 9.27604 10.8125 9.67188C11.0156 10.0677 11.25 10.388 11.5156 10.6328C11.7865 10.8776 12.026 11.0573 12.2344 11.1719C12.4479 11.2812 12.5625 11.3385 12.5781 11.3438C12.5729 11.3646 12.5339 11.4818 12.4609 11.6953C12.388 11.9036 12.2734 12.1745 12.1172 12.5078C11.9661 12.8359 11.7682 13.1797 11.5234 13.5391C11.2995 13.8568 11.0677 14.1615 10.8281 14.4531C10.5938 14.7448 10.3359 14.9818 10.0547 15.1641C9.77865 15.3516 9.46615 15.4453 9.11719 15.4453C8.85156 15.4453 8.625 15.4141 8.4375 15.3516C8.25 15.2891 8.07031 15.2161 7.89844 15.1328C7.73177 15.0547 7.54688 14.9844 7.34375 14.9219C7.14062 14.8594 6.88802 14.8281 6.58594 14.8281C6.1901 14.8281 5.85938 14.8776 5.59375 14.9766C5.33333 15.0807 5.08594 15.1849 4.85156 15.2891C4.61719 15.3932 4.34115 15.4453 4.02344 15.4453C3.53906 15.4453 3.11198 15.2552 2.74219 14.875C2.3776 14.4948 2.0026 14.0365 1.61719 13.5C1.32031 13.0729 1.04948 12.5807 0.804688 12.0234C0.559896 11.4661 0.364583 10.875 0.21875 10.25C0.0729167 9.625 0 9 0 8.375C0 7.375 0.190104 6.53125 0.570312 5.84375C0.950521 5.15104 1.4375 4.6276 2.03125 4.27344C2.625 3.91406 3.24219 3.73438 3.88281 3.73438C4.22135 3.73438 4.53906 3.79427 4.83594 3.91406C5.13802 4.03385 5.41927 4.15365 5.67969 4.27344C5.9401 4.38802 6.17708 4.44531 6.39062 4.44531C6.59375 4.44531 6.83333 4.38802 7.10938 4.27344C7.38542 4.15365 7.6901 4.03385 8.02344 3.91406C8.36198 3.79427 8.72656 3.73438 9.11719 3.73438ZM8.57031 2.46875C8.3099 2.78646 7.98177 3.04948 7.58594 3.25781C7.19531 3.46615 6.82552 3.57031 6.47656 3.57031C6.40365 3.57031 6.33333 3.5625 6.26562 3.54688C6.26042 3.52604 6.2526 3.48958 6.24219 3.4375C6.23698 3.38542 6.23438 3.32812 6.23438 3.26562C6.23438 2.86979 6.32031 2.48438 6.49219 2.10938C6.66406 1.73438 6.86198 1.42188 7.08594 1.17188C7.36198 0.84375 7.71094 0.570312 8.13281 0.351562C8.5599 0.132812 8.96875 0.015625 9.35938 0C9.375 0.0885417 9.38281 0.190104 9.38281 0.304688C9.38281 0.705729 9.30729 1.09635 9.15625 1.47656C9.00521 1.85156 8.8099 2.18229 8.57031 2.46875Z" />
-                  </svg>
-                  <span>Get for Windows</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Dropdown Contents Panel */}
-            <div className={`shotbase-dropdown-panel ${isOpen ? 'show' : ''}`}>
-              <div className="shotbase-dropdown-contents">
-                {/* 6 Feature Cards Grid */}
-                <div className="shotbase-features-grid">
-                  {features.map((item) => (
-                    <a
-                      key={item.name}
-                      href={item.href}
-                      className="shotbase-feature-card"
-                      style={{
-                        backgroundColor:
-                          hoveredCard === item.name ? item.hoverBg : item.bg
-                      }}
-                      onMouseEnter={() => setHoveredCard(item.name)}
-                      onMouseLeave={() => setHoveredCard(null)}
-                      onClick={handleLinkClick}
-                    >
-                      <div
-                        className="shotbase-feature-badge"
-                        style={{ backgroundColor: item.badgeBg }}
-                      >
-                        {item.icon}
-                      </div>
-                      <div className="shotbase-feature-info">
-                        <div className="shotbase-feature-title">{item.title}</div>
-                        <div className="shotbase-feature-desc">{item.description}</div>
-                      </div>
-                    </a>
-                  ))}
-                </div>
-
               </div>
             </div>
           </div>
@@ -337,13 +341,9 @@ export function Navbar({
 
       {/* Mobile Navigation */}
       <div className="shotbase-mobile-nav">
-        <div className={`shotbase-nav-surface mobile ${mobileMenuOpen ? 'is-open' : 'is-closed'}`}>
+        <div className="shotbase-nav-surface mobile">
           <div className="shotbase-nav-main-row mobile">
             <a href="/" className="shotbase-brand-link" aria-label="Solvely home" onClick={handleLinkClick}>
-              <span className="shotbase-brand-icon" aria-hidden="true">
-                <span className="shotbase-brand-letter hs-letter-h">H</span>
-                <span className="shotbase-brand-letter hs-letter-s">S</span>
-              </span>
               <span className="shotbase-brand-text">Solvely</span>
             </a>
 
@@ -364,6 +364,9 @@ export function Navbar({
           {mobileMenuOpen && (
             <div className="shotbase-mobile-drawer">
               <div className="shotbase-mobile-links">
+                <a href="/#undetectability" className="shotbase-mobile-link" onClick={handleLinkClick}>
+                  Undetectability
+                </a>
                 <div className="shotbase-mobile-section-label">Features</div>
                 {features.map((f) => (
                   <a
@@ -384,11 +387,11 @@ export function Navbar({
 
                 <hr className="shotbase-mobile-divider" />
 
-                <a href="#pricing" className="shotbase-mobile-link" onClick={handleLinkClick}>
+                <a href="/pricing" className="shotbase-mobile-link" onClick={handleLinkClick}>
                   Pricing
                 </a>
-                <a href="#undetectability" className="shotbase-mobile-link" onClick={handleLinkClick}>
-                  FAQ
+                <a href="/blog" className="shotbase-mobile-link" onClick={handleLinkClick}>
+                  Blog
                 </a>
 
                 <div className="shotbase-mobile-actions">
@@ -416,15 +419,6 @@ export function Navbar({
                     </button>
                   )}
 
-                  <a
-                    href={DESKTOP_DOWNLOAD_URL}
-                    className="download-link"
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={handleLinkClick}
-                  >
-                    <span>Get for Windows</span>
-                  </a>
                 </div>
               </div>
             </div>

@@ -1,15 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import AppleIcon from './AppleIcon'
 import Microsoft from './MicrosoftIcon'
 import { AuthModal, type AuthMode } from './components/AuthModal'
 import { Navbar } from './components/Navbar'
+import { BrushRevealWord } from './components/BrushRevealWord'
+import { HeroOverlayPreview } from './components/HeroOverlayPreview'
+import { PricingContent } from './components/PricingContent'
 import { supabase } from './lib/supabase'
-import { DESKTOP_DOWNLOAD_URL } from './lib/desktopDownload'
+import { DESKTOP_DOWNLOAD_URL, MAC_DOWNLOAD_URL } from './lib/desktopDownload'
 
-export function Hero() {
+const heroTitle = '#1 Invisible AI Tutor That Sees, Solves, and Explains'
+const heroTitleParts = [...heroTitle.matchAll(/\S+|\s+/g)]
+
+export function Hero({ showPricing = false }: { showPricing?: boolean }) {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
   const [session, setSession] = useState<Session | null>(null)
+  const landingPageRef = useRef<HTMLDivElement>(null)
 
   const cycleWords = ['study smarter', 'solve homework', 'prepare for exams', 'learn faster']
   const [wordIndex, setWordIndex] = useState(0)
@@ -54,6 +62,8 @@ export function Hero() {
   }, [])
 
   useEffect(() => {
+    if (showPricing) return
+
     const interval = setInterval(() => {
       setIsFading(true)
       setTimeout(() => {
@@ -63,6 +73,32 @@ export function Hero() {
     }, 2400) // time between word changes
 
     return () => clearInterval(interval)
+  }, [showPricing])
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+
+    const targets = landingPageRef.current?.querySelectorAll<HTMLElement>('[data-scroll-reveal]')
+    if (!targets) return
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.setAttribute('data-scroll-reveal', 'shown')
+        observer.unobserve(entry.target)
+      }
+    }, { rootMargin: '0px 0px -5% 0px' })
+
+    for (const target of targets) {
+      if (target.getBoundingClientRect().top < window.innerHeight) continue
+      target.dataset.scrollReveal = 'pending'
+      observer.observe(target)
+    }
+
+    return () => {
+      observer.disconnect()
+      for (const target of targets) target.dataset.scrollReveal = ''
+    }
   }, [])
 
   const toggleFaq = (index: number) => {
@@ -195,7 +231,7 @@ export function Hero() {
     }
   ]
   return (
-    <div className="landing-page">
+    <div className="landing-page" ref={landingPageRef}>
       {/* Shotbase Sized and Shaped Floating Navbar with Smooth Spring Dropdown */}
       <Navbar
         session={session}
@@ -205,36 +241,83 @@ export function Hero() {
         }}
       />
 
+      {showPricing ? <PricingContent accessToken={session?.access_token} onSignIn={() => setAuthMode('sign-in')} /> : <>
       {/* Main Hero Section with Cluely Gradient & Background */}
       <section className="hero-section">
         <div className="hero-content">
-          <h1 className="hero-title">
-            #1 Invisible AI Tutor That Sees, Solves, and Explains
+          <h1 className="hero-title" aria-label={heroTitle}>
+            {heroTitleParts.map(({ 0: part, index: offset = 0 }) => {
+              if (part === ' ') return part
+              if (part === 'Invisible') return <BrushRevealWord key={offset} word={part} offset={offset} />
+              return (
+                <span className="hero-title-word" aria-hidden="true" key={offset}>
+                  {Array.from(part, (character, index) => (
+                    <span
+                      className="hero-title-letter"
+                      key={index}
+                      style={{ animationDelay: `${160 + (offset + index) * 15}ms` }}
+                    >
+                      {character}
+                    </span>
+                  ))}
+                </span>
+              )
+            })}
           </h1>
 
           <hr className="hero-divider" />
 
           <p className="hero-subtitle">
-            Solvely gives real-time answers, step-by-step solutions, and exam-ready explanations—all while staying invisible and undetectable.
+            <span>Solvely gives real-time answers,</span>{' '}
+            <span>step-by-step solutions,</span>{' '}
+            <span>and exam-ready explanations—all while staying invisible and undetectable.</span>
           </p>
 
           <div className="hero-actions">
             <a
               href={DESKTOP_DOWNLOAD_URL}
-              className="download-link hero-download-link"
+              className="download-link"
               target="_blank"
               rel="noreferrer"
               aria-label="Download HeySolvely for Windows"
             >
-              <Microsoft className="hero-btn-icon" width="18" height="18" />
+              <Microsoft aria-hidden="true" />
               <span>Get for Windows</span>
             </a>
+            <div hidden>
+              {MAC_DOWNLOAD_URL ? (
+                <a
+                  href={MAC_DOWNLOAD_URL}
+                  className="download-link download-link-mac"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Download HeySolvely for Mac"
+                >
+                  <AppleIcon />
+                  <span>Get for Mac</span>
+                </a>
+              ) : (
+                <div className="hero-download-option">
+                  <button
+                    type="button"
+                    className="download-link download-link-mac"
+                    disabled
+                    aria-describedby="mac-download-status"
+                  >
+                    <AppleIcon />
+                    <span>Get for Mac</span>
+                  </button>
+                  <span id="mac-download-status">Coming soon</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Empty container space where the demo video will go */}
         <div className="demo-container-wrapper">
-          <div className="demo-empty-container">
+          <div className="demo-frame">
+            <img className="demo-image" src="/hero-demo.avif" alt="" />
+            <HeroOverlayPreview />
           </div>
         </div>
       </section>
@@ -243,7 +326,7 @@ export function Hero() {
       <section id="features" className="product-section">
         <div className="product-container">
           {/* Section Header directly above the container */}
-          <div className="product-header">
+          <div className="product-header" data-scroll-reveal="">
             <h2 className="product-title">
               <span className="product-title-static">How Solvely helps you </span>
               <span className="cycle-word-wrapper">
@@ -257,15 +340,15 @@ export function Hero() {
           {/* Original 3-Container Grid with stickitup gray design */}
           <div className="bento-grid">
             {/* Top Left Container */}
-            <div className="bento-card bento-card-half">
+            <div className="bento-card bento-card-half" data-scroll-reveal="">
             </div>
 
             {/* Top Right Container */}
-            <div className="bento-card bento-card-half">
+            <div className="bento-card bento-card-half" data-scroll-reveal="">
             </div>
 
             {/* Large Bottom Container */}
-            <div className="bento-card bento-card-full">
+            <div className="bento-card bento-card-full" data-scroll-reveal="">
             </div>
           </div>
         </div>
@@ -293,7 +376,7 @@ export function Hero() {
       {/* How does it work (Step 1, 2, 3) Section */}
       <section id="how-it-works" className="how-it-works-section">
         <div className="how-it-works-container">
-          <div className="how-it-works-header">
+          <div className="how-it-works-header" data-scroll-reveal="">
             <h2 className="how-it-works-title">
               How it works when you need it
             </h2>
@@ -302,7 +385,7 @@ export function Hero() {
           {/* 3 Step Cards Grid */}
           <div className="how-it-works-grid">
             {/* Step 1 */}
-            <div className="how-step-item">
+            <div className="how-step-item" data-scroll-reveal="">
               <div className="how-step-box">
               </div>
               <div className="how-step-meta">
@@ -314,7 +397,7 @@ export function Hero() {
             </div>
 
             {/* Step 2 */}
-            <div className="how-step-item">
+            <div className="how-step-item" data-scroll-reveal="">
               <div className="how-step-box">
               </div>
               <div className="how-step-meta">
@@ -326,10 +409,10 @@ export function Hero() {
             </div>
 
             {/* Step 3 */}
-            <div className="how-step-item">
+            <div className="how-step-item" data-scroll-reveal="">
               <div className="how-step-box">
               </div>
-              <div className="how-step-meta">
+              <div className="how-step-meta" id="undetectability">
                 <h3 className="how-step-title">Completely undetectable</h3>
                 <p className="how-step-desc">
                   Solvely stays quiet and out of the way in the background, keeping your workflow private while you focus on learning and getting things done.
@@ -359,7 +442,7 @@ export function Hero() {
         </svg>
 
         <div className="testimonials-container">
-          <div className="testimonials-header">
+          <div className="testimonials-header" data-scroll-reveal="">
             {/* Bauhaus 5 Stars above the title */}
             <div className="rating-standalone-stars" aria-label="5 out of 5 stars">
               {[...Array(5)].map((_, i) => (
@@ -419,7 +502,7 @@ export function Hero() {
                   school: "MIT"
                 }
               ].map((item, idx) => (
-                <div key={idx} className="testimonial-card">
+                <div key={idx} className="testimonial-card" data-scroll-reveal="">
                   <div className="testimonial-card-top">
                     <span className="result-badge">{item.badge}</span>
                   </div>
@@ -484,11 +567,11 @@ export function Hero() {
       {/* FAQ Section (Cluely Layout) */}
       <section id="faq" className="faq-section">
         <div className="faq-container">
-          <div className="faq-header">
+          <div className="faq-header" data-scroll-reveal="">
             <h2 className="faq-title">Frequently asked questions</h2>
           </div>
 
-          <div className="faq-list">
+          <div className="faq-list" data-scroll-reveal="">
             {faqs.map((faq, index) => {
               const isOpen = openFaq === index
               return (
@@ -530,6 +613,8 @@ export function Hero() {
         </div>
       </section>
 
+      </>}
+
       {/* Footer Section with Smooth White Blend & Social SVG Icons */}
       <footer className="cluely-footer">
         {/* Soft gradient blend transition from white into footer */}
@@ -540,10 +625,6 @@ export function Hero() {
             {/* Left Brand Column */}
             <div className="cluely-footer-brand">
               <a href="/" className="brand-logo footer-logo" aria-label="HeySolvely home">
-                <span className="footer-brand-mark" aria-hidden="true">
-                  <span className="hs-brand-letter hs-letter-h">H</span>
-                  <span className="hs-brand-letter hs-letter-s">S</span>
-                </span>
                 <span><span>Hey</span><span className="wl-brand-name-accent">Solvely</span></span>
               </a>
             </div>
@@ -553,20 +634,20 @@ export function Hero() {
               <div className="cluely-col">
                 <h4 className="cluely-col-heading">Product</h4>
                 <ul className="cluely-link-list">
-                  <li><a href="#overview" className="cluely-link">Overview</a></li>
-                  <li><a href="#features" className="cluely-link">Features</a></li>
-                  <li><a href="#showcase" className="cluely-link">How it helps</a></li>
-                  <li><a href="#pricing" className="cluely-link">Pricing</a></li>
+                  <li><a href="/" className="cluely-link">Overview</a></li>
+                  <li><a href="/#features" className="cluely-link">Features</a></li>
+                  <li><a href="/#how-it-works" className="cluely-link">How it helps</a></li>
+                  <li><a href="/pricing" className="cluely-link">Pricing</a></li>
                 </ul>
               </div>
 
               <div className="cluely-col">
                 <h4 className="cluely-col-heading">Resources</h4>
                 <ul className="cluely-link-list">
-                  <li><a href="#faq" className="cluely-link">FAQ</a></li>
+                  <li><a href="/#faq" className="cluely-link">FAQ</a></li>
                   <li><a href="#" className="cluely-link">Study Guides</a></li>
                   <li><a href="#" className="cluely-link">Documentation</a></li>
-                  <li><a href="#" className="cluely-link">Blog</a></li>
+                  <li><a href="/blog" className="cluely-link">Blog</a></li>
                 </ul>
               </div>
 
@@ -640,6 +721,7 @@ export function Hero() {
       {authMode && (
         <AuthModal
           mode={authMode}
+          redirectTo={showPricing ? `${window.location.origin}/pricing` : undefined}
           onClose={() => {
             setAuthMode(null)
           }}

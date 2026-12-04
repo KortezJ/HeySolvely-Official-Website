@@ -1,0 +1,236 @@
+.pricing-hero {
+  padding-bottom: clamp(3.5rem, 7vw, 6rem);
+}
+
+.pricing-hero .hero-subtitle {
+  max-width: 42ch;
+  margin-bottom: clamp(1.75rem, 5vw, 3.5rem);
+}
+
+.pricing-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  width: min(calc(100% - 2 * var(--landing-gutter)), 65rem);
+}
+
+.pricing-option {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: clamp(1.25rem, 2.6vw, 1.85rem);
+  padding: clamp(1.35rem, 3.5vw, 2.5rem);
+  color: #19191d;
+  border-color: #e4ebf2;
+  background: linear-gradient(155deg, #fff, #f7fbfe);
+  box-shadow: 0 12px 28px -18px rgb(5 66 115 / 0.38);
+}
+
+.pricing-option[data-featured='true'] {
+  border-color: #9bd6f7;
+  background: linear-gradient(155deg, #e0f3ff, #f4faff 75%);
+}
+
+.pricing-option-header {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.pricing-option-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.pricing-option-heading h2 {
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.pricing-option-price .pricing-best-value {
+  padding: 0.24rem 0.55rem;
+  color: #075987;
+  background: #c8eaff;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pricing-billing-toggle {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid #dce7f0;
+  border-radius: 999px;
+  background: #edf4fa;
+}
+
+.pricing-billing-toggle label {
+  position: relative;
+  cursor: pointer;
+}
+
+.pricing-billing-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.pricing-billing-toggle label span {
+  display: block;
+  padding: 0.28rem 0.65rem;
+  color: #4c5969;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pricing-billing-toggle input:checked + span {
+  color: #075987;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(5 66 115 / 0.14);
+}
+
+.pricing-billing-toggle input:focus-visible + span {
+  outline: 2px solid #17649b;
+  outline-offset: 1px;
+}
+
+.pricing-option-description {
+  color: #4c5969;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.pricing-option-billing {
+  min-height: 5.75rem;
+}
+
+.pricing-option-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-option-price strong {
+  font-size: clamp(2.55rem, 5vw, 3.5rem);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.06em;
+}
+
+.pricing-option-price span {
+  color: #4c5969;
+  font-size: 0.82rem;
+}
+
+.pricing-option-savings {
+  margin-top: 0.45rem;
+  color: #075987;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.pricing-option-features {
+  padding-top: clamp(1.1rem, 2vw, 1.65rem);
+  border-top: 1px solid #dce7f0;
+}
+
+.pricing-option-features h3 {
+  margin-bottom: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.pricing-option-features ul {
+  display: grid;
+  gap: 0.8rem;
+  color: #334759;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  list-style: none;
+}
+
+.pricing-option-features li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+
+.pricing-option-features li::before {
+  content: '';
+  flex: none;
+  width: 0.62rem;
+  height: 0.34rem;
+  border: solid #1683bc;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-0.12rem) rotate(-45deg);
+}
+
+.pricing-option-action {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.pricing-option-action p {
+  color: #4c5969;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.pricing-option .pricing-subscribe {
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.pricing-option .pricing-subscribe:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.pricing-subscribe:focus-visible {
+  outline-color: #17649b;
+}
+
+.pricing-checkout-return {
+  margin-bottom: 1.25rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  background: #fff;
+  color: #243951;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 680px) {
+  .pricing-hero .hero-subtitle {
+    margin-bottom: 1.35rem;
+  }
+
+  .pricing-options {
+    grid-template-columns: 1fr;
+    max-width: 31rem;
+  }
+
+  .pricing-option {
+    gap: 1rem;
+    padding: clamp(1.05rem, 5vw, 1.5rem);
+  }
+
+  .pricing-option-billing {
+    min-height: 0;
+  }
+
+  .pricing-option-features ul {
+    gap: 0.55rem;
+  }
+}
