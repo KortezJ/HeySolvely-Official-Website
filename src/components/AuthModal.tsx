@@ -98,28 +98,31 @@ export function AuthModal({ mode, onClose, onModeChange, redirectTo }: AuthModal
     }
 
     setIsSubmitting(true)
+    try {
+      const result = isSignUp
+        ? await supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: authRedirectUrl, data: { full_name: name } },
+          })
+        : await supabase.auth.signInWithPassword({ email, password })
 
-    const result = isSignUp
-      ? await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: authRedirectUrl, data: { full_name: name } },
-        })
-      : await supabase.auth.signInWithPassword({ email, password })
+      if (result.error) {
+        setErrorMessage(result.error.message)
+        return
+      }
 
-    setIsSubmitting(false)
+      if (isSignUp && !result.data.session) {
+        setSuccessMessage('Account created. Check your email to confirm your account, then sign in.')
+        return
+      }
 
-    if (result.error) {
-      setErrorMessage(result.error.message)
-      return
+      setIsClosing(true)
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Authentication failed. Please try again.')
+    } finally {
+      setIsSubmitting(false)
     }
-
-    if (isSignUp && !result.data.session) {
-      setSuccessMessage('Account created. Check your email to confirm your account, then sign in.')
-      return
-    }
-
-    setIsClosing(true)
   }
 
   async function handleGoogleSignIn() {
@@ -132,21 +135,31 @@ export function AuthModal({ mode, onClose, onModeChange, redirectTo }: AuthModal
     }
 
     setIsSubmitting(true)
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: authRedirectUrl,
-        skipBrowserRedirect: true,
-      },
-    })
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: authRedirectUrl,
+          skipBrowserRedirect: true,
+        },
+      })
 
-    if (error) {
-      setErrorMessage(error.message)
+      if (error) {
+        setErrorMessage(error.message)
+        return
+      }
+
+      if (!data.url) {
+        setErrorMessage('Google sign-in could not be started. Please try again.')
+        return
+      }
+
+      window.location.assign(data.url)
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Google sign-in failed. Please try again.')
+    } finally {
       setIsSubmitting(false)
-      return
     }
-
-    if (data.url) window.location.assign(data.url)
   }
 
   function switchMode() {
@@ -217,11 +230,12 @@ export function AuthModal({ mode, onClose, onModeChange, redirectTo }: AuthModal
         </button>
 
         <div className="auth-divider" aria-hidden="true"><span>or use email</span></div>
+        <p className="auth-required-note"><span className="auth-required-mark" aria-hidden="true">*</span> Required fields</p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           {isSignUp && (
             <>
-              <label htmlFor="auth-full-name">Full Name</label>
+              <label htmlFor="auth-full-name">Full Name <span className="auth-required-mark" aria-hidden="true">*</span></label>
               <input
                 id="auth-full-name"
                 type="text"
@@ -232,7 +246,7 @@ export function AuthModal({ mode, onClose, onModeChange, redirectTo }: AuthModal
               />
             </>
           )}
-          <label htmlFor="auth-email">Email</label>
+          <label htmlFor="auth-email">Email <span className="auth-required-mark" aria-hidden="true">*</span></label>
           <input
             id="auth-email"
             type="email"
@@ -243,7 +257,7 @@ export function AuthModal({ mode, onClose, onModeChange, redirectTo }: AuthModal
             required
           />
 
-          <label htmlFor="auth-password">Password</label>
+          <label htmlFor="auth-password">Password <span className="auth-required-mark" aria-hidden="true">*</span></label>
           <input
             id="auth-password"
             type="password"

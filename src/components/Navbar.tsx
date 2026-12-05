@@ -26,9 +26,12 @@ export function Navbar({
 }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [hoveredCard, setHoveredCard] = useState<string | null>(null)
 
   const featuresTriggerRef = useRef<HTMLButtonElement>(null)
+  const profileTriggerRef = useRef<HTMLButtonElement>(null)
+  const profileMenuRef = useRef<HTMLDivElement>(null)
   const openedByHover = useRef(false)
   const closeTimeoutRef = useRef<number | null>(null)
   const [highlight, setHighlight] = useState({ left: 0, width: 0, visible: false })
@@ -71,6 +74,7 @@ export function Navbar({
     openedByHover.current = false
     setIsOpen(false)
     setMobileMenuOpen(false)
+    setProfileMenuOpen(false)
   }
 
   // Keyboard accessibility: Escape to close
@@ -81,9 +85,13 @@ export function Navbar({
         if (document.activeElement?.closest('#features-menu')) {
           featuresTriggerRef.current?.focus()
         }
+        if (document.activeElement?.closest('#profile-menu')) {
+          profileTriggerRef.current?.focus()
+        }
         openedByHover.current = false
         setIsOpen(false)
         setMobileMenuOpen(false)
+        setProfileMenuOpen(false)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
@@ -92,6 +100,20 @@ export function Navbar({
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [])
+
+  useEffect(() => {
+    if (!profileMenuOpen) return
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target
+      if (target instanceof Node && !profileMenuRef.current?.contains(target)) {
+        setProfileMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => document.removeEventListener('pointerdown', handlePointerDown)
+  }, [profileMenuOpen])
 
   const features: FeatureItem[] = [
     {
@@ -190,6 +212,19 @@ export function Navbar({
       )
     }
   ]
+
+  const profileMetadata = session?.user.user_metadata as Record<string, unknown> | undefined
+  const metadataName = [profileMetadata?.full_name, profileMetadata?.name].find(
+    (value): value is string => typeof value === 'string' && value.trim().length > 0,
+  )
+  const accountEmail = session?.user.email || ''
+  const accountName = metadataName?.trim() || accountEmail || 'Solvely account'
+  const accountInitials = accountName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('') || 'S'
 
   return (
     <header className="shotbase-nav-header" role="banner">
@@ -310,16 +345,51 @@ export function Navbar({
               {/* Right CTA Actions */}
               <div className="shotbase-actions-group">
                 {session ? (
-                  <button
-                    type="button"
-                    className="shotbase-text-btn"
-                    onClick={() => {
-                      handleLinkClick()
-                      onSignOut()
-                    }}
-                  >
-                    Sign out
-                  </button>
+                  <div className="shotbase-profile" ref={profileMenuRef}>
+                    <button
+                      ref={profileTriggerRef}
+                      type="button"
+                      className="shotbase-profile-trigger"
+                      onClick={() => setProfileMenuOpen((previous) => !previous)}
+                      aria-label={`Open ${accountName} account menu`}
+                      aria-haspopup="menu"
+                      aria-expanded={profileMenuOpen}
+                      aria-controls="profile-menu"
+                    >
+                      <span className="shotbase-profile-avatar" aria-hidden="true">{accountInitials}</span>
+                      <span className="shotbase-profile-trigger-label">Account</span>
+                      <svg className="shotbase-profile-chevron" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+
+                    {profileMenuOpen && (
+                      <div id="profile-menu" className="shotbase-profile-menu" role="menu" aria-label="Account menu">
+                        <div className="shotbase-profile-summary">
+                          <span className="shotbase-profile-avatar" aria-hidden="true">{accountInitials}</span>
+                          <div className="shotbase-profile-summary-copy">
+                            <strong>{accountName}</strong>
+                            {accountEmail && <span>{accountEmail}</span>}
+                          </div>
+                        </div>
+                        <div className="shotbase-profile-menu-divider" />
+                        <a href="/pricing" className="shotbase-profile-menu-item" role="menuitem" onClick={handleLinkClick}>
+                          Manage billing
+                        </a>
+                        <button
+                          type="button"
+                          className="shotbase-profile-menu-item"
+                          role="menuitem"
+                          onClick={() => {
+                            handleLinkClick()
+                            onSignOut()
+                          }}
+                        >
+                          Sign out
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <button
                     type="button"
@@ -396,16 +466,28 @@ export function Navbar({
 
                 <div className="shotbase-mobile-actions">
                   {session ? (
-                    <button
-                      type="button"
-                      className="shotbase-mobile-btn-secondary"
-                      onClick={() => {
-                        handleLinkClick()
-                        onSignOut()
-                      }}
-                    >
-                      Sign out
-                    </button>
+                    <div className="shotbase-mobile-account">
+                      <div className="shotbase-mobile-account-summary">
+                        <span className="shotbase-profile-avatar" aria-hidden="true">{accountInitials}</span>
+                        <div className="shotbase-mobile-account-copy">
+                          <strong>{accountName}</strong>
+                          {accountEmail && <span>{accountEmail}</span>}
+                        </div>
+                      </div>
+                      <a href="/pricing" className="shotbase-mobile-btn-secondary shotbase-mobile-account-link" onClick={handleLinkClick}>
+                        Manage billing
+                      </a>
+                      <button
+                        type="button"
+                        className="shotbase-mobile-btn-secondary"
+                        onClick={() => {
+                          handleLinkClick()
+                          onSignOut()
+                        }}
+                      >
+                        Sign out
+                      </button>
+                    </div>
                   ) : (
                     <button
                       type="button"

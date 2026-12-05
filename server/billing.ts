@@ -141,7 +141,10 @@ async function startCheckout(request: Request, context: BillingContext, user: Us
   let customer = await getCustomer(context, user)
   if (!customer) {
     customer = await context.stripe.customers.create(
-      { metadata: { solvely_user_id: user.id } },
+      {
+        ...(user.email ? { email: user.email } : {}),
+        metadata: { solvely_user_id: user.id },
+      },
       { idempotencyKey: `solvely-customer-${user.id}` },
     )
   }

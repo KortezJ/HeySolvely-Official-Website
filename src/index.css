@@ -144,6 +144,7 @@ button, input, select, textarea {
 .shotbase-nav-button,
 .shotbase-nav-link,
 .shotbase-text-btn,
+.shotbase-profile-trigger,
 .shotbase-feature-desc,
 .shotbase-mobile-feature-item .desc,
 .shotbase-mobile-link,
@@ -253,6 +254,132 @@ button, input, select, textarea {
 
 .shotbase-text-btn:is(:hover, :focus-visible) {
   background-color: var(--nav-hover-fill);
+}
+
+.shotbase-profile {
+  position: relative;
+}
+
+.shotbase-profile-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 3px 8px 3px 4px;
+  color: var(--nav-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.shotbase-profile-trigger:is(:hover, :focus-visible) {
+  background-color: var(--nav-hover-fill);
+}
+
+.shotbase-profile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: linear-gradient(135deg, #159fe8, #1767d5);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.shotbase-profile-trigger-label {
+  white-space: nowrap;
+}
+
+.shotbase-profile-chevron {
+  transition: transform 150ms ease;
+}
+
+.shotbase-profile-trigger[aria-expanded="true"] .shotbase-profile-chevron {
+  transform: rotate(180deg);
+}
+
+.shotbase-profile-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  width: min(16rem, calc(100vw - 32px));
+  padding: 8px;
+  color: #172336;
+  background: #ffffff;
+  border: 1px solid #e7edf3;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(14 35 53 / 0.18);
+}
+
+.shotbase-profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+}
+
+.shotbase-profile-summary-copy,
+.shotbase-mobile-account-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shotbase-profile-summary-copy strong,
+.shotbase-mobile-account-copy strong {
+  overflow: hidden;
+  color: #172336;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shotbase-profile-summary-copy span,
+.shotbase-mobile-account-copy span {
+  overflow: hidden;
+  color: #657588;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shotbase-profile-menu-divider {
+  height: 1px;
+  margin: 5px 0;
+  background: #e7edf3;
+}
+
+.shotbase-profile-menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 9px;
+  color: #26384d;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  font: 500 0.88rem/1.35 var(--font-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shotbase-profile-menu-item:hover,
+.shotbase-profile-menu-item:focus-visible {
+  background: #f0f7fc;
+  color: #1269a9;
 }
 
 .shotbase-primary-btn {
@@ -592,6 +719,26 @@ button, input, select, textarea {
   flex-direction: column;
   gap: 10px;
   margin-top: 14px;
+}
+
+.shotbase-mobile-account {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shotbase-mobile-account-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 2px;
+}
+
+.shotbase-mobile-account-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
 .shotbase-mobile-btn-secondary {
@@ -2835,6 +2982,18 @@ button, input, select, textarea {
   color: #334155;
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.auth-required-note {
+  margin: -0.2rem 0 0.15rem;
+  color: #657588;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.auth-required-mark {
+  color: #c23b32;
+  font-weight: 800;
 }
 
 .auth-form input + label {
