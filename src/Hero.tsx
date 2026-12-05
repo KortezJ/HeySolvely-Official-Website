@@ -10,6 +10,7 @@ import { PricingContent } from './components/PricingContent'
 import { DownloadLinkForm } from './components/DownloadLinkForm'
 import { supabase } from './lib/supabase'
 import { DESKTOP_DOWNLOAD_URL, MAC_DOWNLOAD_URL } from './lib/desktopDownload'
+import { getOnboardingProfile } from './lib/onboarding'
 
 const heroTitle = '#1 Invisible AI Tutor That Sees, Solves, and Explains'
 const heroTitleParts = [...heroTitle.matchAll(/\S+|\s+/g)]
@@ -18,6 +19,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
   const [session, setSession] = useState<Session | null>(null)
+  const [authReady, setAuthReady] = useState(false)
   const landingPageRef = useRef<HTMLDivElement>(null)
 
   const cycleWords = ['study smarter', 'solve homework', 'prepare for exams', 'learn faster']
@@ -43,24 +45,41 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
   const stickerDragRef = useRef<{ index: number; originX: number; originY: number } | null>(null)
 
   useEffect(() => {
-    if (!supabase) return
+    if (!supabase) {
+      setAuthReady(true)
+      return
+    }
 
     let isMounted = true
 
-    void supabase.auth.getSession().then(({ data }) => {
+    const syncSession = async (nextSession: Session | null) => {
       if (!isMounted) return
-      setSession(data.session)
+      setSession(nextSession)
+      setAuthReady(true)
+
+      if (!nextSession || window.location.pathname === '/onboarding') return
+
+      const { data: profile, error } = await getOnboardingProfile(nextSession.user.id)
+      if (!isMounted || error || profile?.onboarding_completed === true) return
+
+      const next = showPricing ? '/pricing' : '/'
+      window.location.assign(`/onboarding?next=${encodeURIComponent(next)}`)
+    }
+
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (error) console.error('Unable to restore the HeySolvely session.', error)
+      void syncSession(data.session)
     })
 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession)
+      window.setTimeout(() => void syncSession(nextSession), 0)
     })
 
     return () => {
       isMounted = false
       authListener.subscription.unsubscribe()
     }
-  }, [])
+  }, [showPricing])
 
   useEffect(() => {
     if (showPricing) return
@@ -313,7 +332,11 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
               )}
             </div>
           </div>
-          <DownloadLinkForm />
+          <DownloadLinkForm
+            authReady={authReady}
+            session={session}
+            onAuthRequest={setAuthMode}
+          />
         </div>
 
         <div className="demo-container-wrapper">
@@ -723,7 +746,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
       {authMode && (
         <AuthModal
           mode={authMode}
-          redirectTo={showPricing ? `${window.location.origin}/pricing` : undefined}
+          redirectTo={`${window.location.origin}/onboarding${showPricing ? '?next=%2Fpricing' : ''}`}
           onClose={() => {
             setAuthMode(null)
           }}

@@ -78,7 +78,7 @@ export function AuthModal({ mode, onClose, onModeChange, redirectTo }: AuthModal
   const authRedirectUrl = redirectTo || (
     window.location.pathname === '/desktop-auth'
       ? `${window.location.origin}/desktop-auth`
-      : window.location.origin
+      : `${window.location.origin}/onboarding`
   )
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {

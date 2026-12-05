@@ -1,8 +1,10 @@
 import { Hero } from './Hero'
 import { DesktopAuthPage } from './DesktopAuthPage'
+import { OnboardingPage } from './OnboardingPage'
 
 function App() {
   if (window.location.pathname === '/desktop-auth') return <DesktopAuthPage />
+  if (['/onboarding', '/onboarding/'].includes(window.location.pathname)) return <OnboardingPage />
   if (['/pricing', '/pricing/'].includes(window.location.pathname)) return <Hero showPricing />
   if (['/blog', '/blog/'].includes(window.location.pathname)) {
     return (

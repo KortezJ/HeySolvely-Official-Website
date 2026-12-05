@@ -1122,134 +1122,6 @@ button, input, select, textarea {
   outline-offset: 3px;
 }
 
-.download-link-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: rgb(10 30 52 / 0.58);
-}
-
-.download-link-modal-card {
-  position: relative;
-  width: min(100%, 28rem);
-  padding: 1.5rem;
-  border: 1px solid #e1eaf3;
-  border-radius: 20px;
-  color: #172336;
-  background: #ffffff;
-  box-shadow: 0 24px 64px rgb(14 35 53 / 0.25);
-}
-
-.download-link-modal-close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  color: #647588;
-  background: transparent;
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.download-link-modal-close:hover,
-.download-link-modal-close:focus-visible {
-  color: #172336;
-  background: #eef4f9;
-}
-
-.download-link-modal-close:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.download-link-modal-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  max-width: 22rem;
-  margin: 0 2rem 1.25rem 0;
-}
-
-.download-link-modal-copy strong {
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  font-weight: 650;
-}
-
-.download-link-modal-copy span {
-  font-size: 0.9rem;
-  line-height: 1.45;
-  color: #647588;
-}
-
-.download-link-form-fields {
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  gap: 0.45rem;
-  width: 100%;
-}
-
-.download-link-form-fields input,
-.download-link-form-fields select,
-.download-link-form-fields button {
-  min-height: 40px;
-  border: 0;
-  border-radius: 10px;
-  font: inherit;
-  font-size: 0.82rem;
-}
-
-.download-link-form-fields input,
-.download-link-form-fields select {
-  padding: 0 0.75rem;
-  color: #172336;
-  background: #ffffff;
-}
-
-.download-link-form-fields input {
-  min-width: 0;
-  flex: 1;
-}
-
-.download-link-form-fields select {
-  width: 6.5rem;
-}
-
-.download-link-form-fields button {
-  flex: 0 0 auto;
-  padding: 0 0.9rem;
-  color: #ffffff;
-  background: #087fcf;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background-color 160ms ease, transform 160ms ease;
-}
-
-.download-link-form-fields button:hover:not(:disabled) {
-  background: #006eaf;
-  transform: translateY(-1px);
-}
-
-.download-link-form-fields button:disabled {
-  cursor: wait;
-  opacity: 0.7;
-}
-
-.download-link-modal-card .download-link-form-fields :is(input, select, button):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
 .download-link-form-status {
   margin: 0.65rem 0 0;
   font-size: 0.875rem;
@@ -1263,17 +1135,6 @@ button, input, select, textarea {
   color: #147a44;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 
 /* Hero demo */
 .demo-container-wrapper {
@@ -1399,24 +1260,6 @@ button, input, select, textarea {
     justify-content: center;
     width: min(100%, 23rem);
     margin-bottom: 2rem;
-  }
-
-  .download-link-form-fields {
-    flex-wrap: wrap;
-  }
-
-  .download-link-form-fields input {
-    flex: 1 1 100%;
-    width: 100%;
-  }
-
-  .download-link-form-fields select,
-  .download-link-form-fields button {
-    flex: 1 1 0;
-  }
-
-  .download-link-modal-card {
-    padding: 1.25rem;
   }
 
   .demo-container-wrapper {
@@ -3566,5 +3409,340 @@ button, input, select, textarea {
   .desktop-auth-page__download {
     bottom: 2rem;
     font-size: 0.875rem;
+  }
+}
+
+/* Mobile desktop-app handoff and account setup */
+.mobile-download-modal {
+  width: min(calc(100% - 2rem), 27rem);
+}
+
+.mobile-download-form {
+  gap: 0.55rem;
+}
+
+.mobile-download-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem 0.8rem;
+  color: #192331;
+  background: #fff;
+  border: 1px solid #e1e6ed;
+  border-radius: 12px;
+  font: inherit;
+}
+
+.mobile-download-form select:focus {
+  border-color: #258cc9;
+  outline: 2px solid rgb(37 140 201 / 0.25);
+  outline-offset: 1px;
+}
+
+.mobile-download-form .auth-submit {
+  margin-top: 0.75rem;
+}
+
+.mobile-download-footer {
+  gap: 0.7rem;
+}
+
+.mobile-download-account-button {
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.onboarding-page {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 2rem 1rem;
+  background:
+    radial-gradient(circle at 15% 18%, rgb(93 191 248 / 0.18), transparent 30%),
+    radial-gradient(circle at 84% 78%, rgb(45 159 232 / 0.13), transparent 34%),
+    #f7fbff;
+}
+
+.onboarding-card {
+  position: relative;
+  width: min(100%, 30rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  margin: auto;
+}
+
+.onboarding-card .auth-modal-content {
+  padding: clamp(1.35rem, 5vw, 2.15rem);
+}
+
+.onboarding-card h1 {
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.onboarding-auth-button {
+  width: 100%;
+}
+
+.onboarding-loading-card .auth-modal-content {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding-block: 3rem;
+  color: #526479;
+  text-align: center;
+}
+
+.onboarding-spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid #dbeaf5;
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: onboarding-spinner 760ms linear infinite;
+}
+
+@keyframes onboarding-spinner {
+  to { transform: rotate(360deg); }
+}
+
+.onboarding-progress {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 1.7rem;
+  color: #647588;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.onboarding-progress-track {
+  width: 100%;
+  height: 0.35rem;
+  overflow: hidden;
+  background: #e6eef5;
+  border-radius: 999px;
+}
+
+.onboarding-progress-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #60b9f4, #1689d2);
+  border-radius: inherit;
+  transition: width 260ms ease;
+}
+
+.onboarding-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.onboarding-form fieldset {
+  display: grid;
+  gap: 0.55rem;
+  border: 0;
+}
+
+.onboarding-form legend {
+  max-width: 17ch;
+  color: #192331;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 5vw, 2rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.onboarding-question-description {
+  color: #526479;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.onboarding-options {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.onboarding-option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 3.2rem;
+  padding: 0.75rem 0.85rem;
+  color: #273548;
+  background: #fff;
+  border: 1px solid #dfe7ef;
+  border-radius: 13px;
+  font: 600 0.9rem/1.35 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.onboarding-option:hover,
+.onboarding-option:focus-visible {
+  border-color: #8fc9ec;
+  background: #f8fcff;
+  box-shadow: 0 5px 16px rgb(24 105 157 / 0.08);
+  transform: translateY(-1px);
+}
+
+.onboarding-option[aria-pressed="true"] {
+  border-color: #258cc9;
+  background: #eef8ff;
+  box-shadow: inset 0 0 0 1px rgb(37 140 201 / 0.16);
+}
+
+.onboarding-option:focus-visible {
+  outline: 2px solid #258cc9;
+  outline-offset: 2px;
+}
+
+.onboarding-option-check {
+  display: grid;
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  place-items: center;
+  color: transparent;
+  border: 1px solid #c7d6e3;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.onboarding-option[aria-pressed="true"] .onboarding-option-check {
+  color: #fff;
+  background: #258cc9;
+  border-color: #258cc9;
+}
+
+.onboarding-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.onboarding-next-button {
+  width: 100%;
+}
+
+.onboarding-back-button,
+.onboarding-text-button {
+  padding: 0;
+  color: #526479;
+  background: transparent;
+  border: 0;
+  font: 600 0.88rem/1.4 var(--font-body);
+  cursor: pointer;
+}
+
+.onboarding-back-button:hover,
+.onboarding-text-button:hover {
+  color: #192331;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.onboarding-back-button:focus-visible,
+.onboarding-text-button:focus-visible {
+  outline: 2px solid #258cc9;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.onboarding-reward-card .auth-modal-content {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.onboarding-reward-card .auth-modal-header {
+  margin-bottom: 1.35rem;
+}
+
+.onboarding-reward-card h1 {
+  max-width: none;
+}
+
+.onboarding-reward-card .auth-description {
+  max-width: 31ch;
+}
+
+.reward-animation {
+  position: relative;
+  display: grid;
+  width: 7rem;
+  height: 7rem;
+  place-items: center;
+  margin-bottom: 0.3rem;
+}
+
+.reward-orb {
+  display: grid;
+  width: 4.15rem;
+  height: 4.15rem;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, #60b9f4, #1689d2);
+  border-radius: 50%;
+  box-shadow: 0 12px 28px rgb(22 137 210 / 0.28), inset 0 1px 1px rgb(255 255 255 / 0.65);
+  font-size: 2rem;
+  font-weight: 700;
+  animation: reward-orb-pop 620ms cubic-bezier(0.2, 0.8, 0.25, 1.25) both;
+}
+
+.reward-spark {
+  position: absolute;
+  width: 0.5rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: #60b9f4;
+  animation: reward-sparkle 780ms ease-out both;
+}
+
+.reward-spark-one { transform: translateY(-3rem) rotate(12deg); animation-delay: 120ms; }
+.reward-spark-two { transform: translate(2.7rem, -0.8rem) rotate(72deg); background: #1689d2; animation-delay: 210ms; }
+.reward-spark-three { transform: translate(-2.7rem, 0.8rem) rotate(-58deg); background: #8bd1fb; animation-delay: 300ms; }
+
+@keyframes reward-orb-pop {
+  from { opacity: 0; transform: scale(0.55); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes reward-sparkle {
+  from { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  45% { opacity: 1; }
+  to { opacity: 0.85; transform: scale(1) rotate(28deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-spinner,
+  .reward-orb,
+  .reward-spark {
+    animation: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .onboarding-page {
+    padding: 1rem;
+  }
+
+  .onboarding-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .onboarding-back-button {
+    order: 2;
   }
 }
