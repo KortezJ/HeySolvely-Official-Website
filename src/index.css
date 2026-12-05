@@ -1095,36 +1095,100 @@ button, input, select, textarea {
   flex-shrink: 0;
 }
 
-.download-link-form {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: min(100%, 31rem);
-  margin: -1.25rem auto 2.5rem;
-  padding: 1rem;
-  border: 1px solid rgb(255 255 255 / 0.28);
-  border-radius: 16px;
-  background: rgb(255 255 255 / 0.12);
+.download-link-mobile-trigger {
+  display: inline-flex;
+  min-height: 42px;
+  padding: 0 1rem;
+  border: 1px solid rgb(255 255 255 / 0.42);
+  border-radius: 999px;
   color: #ffffff;
-  text-align: center;
-  box-shadow: 0 12px 28px rgb(21 75 126 / 0.08);
+  background: rgb(255 255 255 / 0.12);
+  font: 600 0.875rem/1.2 var(--font-body);
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
 }
 
-.download-link-form-copy {
+.download-link-mobile-trigger:hover,
+.download-link-mobile-trigger:focus-visible {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.download-link-mobile-trigger:active {
+  transform: scale(0.98);
+}
+
+.download-link-mobile-trigger:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.download-link-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(10 30 52 / 0.58);
+}
+
+.download-link-modal-card {
+  position: relative;
+  width: min(100%, 28rem);
+  padding: 1.5rem;
+  border: 1px solid #e1eaf3;
+  border-radius: 20px;
+  color: #172336;
+  background: #ffffff;
+  box-shadow: 0 24px 64px rgb(14 35 53 / 0.25);
+}
+
+.download-link-modal-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #647588;
+  background: transparent;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.download-link-modal-close:hover,
+.download-link-modal-close:focus-visible {
+  color: #172336;
+  background: #eef4f9;
+}
+
+.download-link-modal-close:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.download-link-modal-copy {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  margin-bottom: 0.75rem;
+  max-width: 22rem;
+  margin: 0 2rem 1.25rem 0;
 }
 
-.download-link-form-copy strong {
-  font-size: 0.9rem;
+.download-link-modal-copy strong {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
   font-weight: 650;
 }
 
-.download-link-form-copy span {
-  font-size: 0.78rem;
-  color: rgb(255 255 255 / 0.82);
+.download-link-modal-copy span {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #647588;
 }
 
 .download-link-form-fields {
@@ -1181,22 +1245,22 @@ button, input, select, textarea {
   opacity: 0.7;
 }
 
-.download-link-form-fields :is(input, select, button):focus-visible {
-  outline: 2px solid #ffffff;
+.download-link-modal-card .download-link-form-fields :is(input, select, button):focus-visible {
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
 .download-link-form-status {
   margin: 0.65rem 0 0;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .download-link-form-status.is-error {
-  color: #ffe1e1;
+  color: #b42318;
 }
 
 .download-link-form-status.is-sent {
-  color: #e2ffe9;
+  color: #147a44;
 }
 
 .sr-only {
@@ -1329,7 +1393,10 @@ button, input, select, textarea {
     width: min(100%, 18rem);
   }
 
-  .download-link-form {
+  .download-link-mobile-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: min(100%, 23rem);
     margin-bottom: 2rem;
   }
@@ -1346,6 +1413,10 @@ button, input, select, textarea {
   .download-link-form-fields select,
   .download-link-form-fields button {
     flex: 1 1 0;
+  }
+
+  .download-link-modal-card {
+    padding: 1.25rem;
   }
 
   .demo-container-wrapper {
