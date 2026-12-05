@@ -112,8 +112,17 @@ export function DownloadLinkForm({ authReady = true, onAuthRequest, session }: D
 
   return (
     <>
-      <button className="download-link-mobile-trigger" type="button" onClick={openModal}>
-        {session ? 'Get the desktop app' : 'Want the link on another device?'}
+      <button
+        className="download-link-mobile-trigger"
+        type="button"
+        onClick={openModal}
+        aria-label="Send the desktop app link to email"
+        title="Send the desktop app link to email"
+      >
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m21.5 3.5-7.3 17-3.8-7.1-7.1-3.8 18.2-6.1Z" />
+          <path d="m10.4 13.4 5.2-5.2" />
+        </svg>
       </button>
 
       <dialog
@@ -162,21 +171,17 @@ export function DownloadLinkForm({ authReady = true, onAuthRequest, session }: D
               required
               disabled={status === 'sending'}
             />
-            {MAC_DOWNLOAD_URL && (
-              <>
-                <label htmlFor="download-link-device">Device <span className="auth-required-mark" aria-hidden="true">*</span></label>
-                <select
-                  id="download-link-device"
-                  value={device}
-                  onChange={(event) => setDevice(event.target.value as Device)}
-                  disabled={status === 'sending'}
-                  required
-                >
-                  <option value="windows">Windows</option>
-                  <option value="mac">Mac</option>
-                </select>
-              </>
-            )}
+            <label htmlFor="download-link-device">Computer <span className="auth-required-mark" aria-hidden="true">*</span></label>
+            <select
+              id="download-link-device"
+              value={device}
+              onChange={(event) => setDevice(event.target.value as Device)}
+              disabled={status === 'sending'}
+              required
+            >
+              <option value="windows">Windows</option>
+              <option value="mac" disabled={!MAC_DOWNLOAD_URL}>Mac{MAC_DOWNLOAD_URL ? '' : ' (coming soon)'}</option>
+            </select>
             {message && (
               <p className={`download-link-form-status is-${status}`} role="status" aria-live="polite">
                 {message}

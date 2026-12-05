@@ -296,7 +296,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <div className="hero-actions">
             <a
               href={DESKTOP_DOWNLOAD_URL}
-              className="download-link"
+              className="download-link hero-desktop-download-link"
               target="_blank"
               rel="noreferrer"
               aria-label="Download HeySolvely for Windows"
@@ -331,12 +331,12 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
                 </div>
               )}
             </div>
+            <DownloadLinkForm
+              authReady={authReady}
+              session={session}
+              onAuthRequest={setAuthMode}
+            />
           </div>
-          <DownloadLinkForm
-            authReady={authReady}
-            session={session}
-            onAuthRequest={setAuthMode}
-          />
         </div>
 
         <div className="demo-container-wrapper">

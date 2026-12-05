@@ -1096,25 +1096,35 @@ button, input, select, textarea {
 }
 
 .download-link-mobile-trigger {
-  display: inline-flex;
+  --download-base: #2d9fe8;
+  --download-highlight: #60b9f4;
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
   min-height: 42px;
-  padding: 0 1rem;
-  border: 1px solid rgb(255 255 255 / 0.42);
-  border-radius: 999px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background-color: var(--download-base);
+  background-blend-mode: overlay, normal;
+  background-image:
+    radial-gradient(101.79% 101.79% at 65.61% 81.79%, rgb(255 255 255 / var(--download-link-glow, 0.6)), transparent),
+    radial-gradient(114.65% 114.65% at 9.73% 17.27%, var(--download-highlight), var(--download-base));
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.2),
+    inset 0 6px 12px rgb(255 255 255 / 0.12),
+    0 1.5px 3px rgb(19 55 84 / 0.24);
   color: #ffffff;
-  background: rgb(255 255 255 / 0.12);
-  font: 600 0.875rem/1.2 var(--font-body);
   cursor: pointer;
-  transition: background-color 160ms ease, transform 160ms ease;
 }
 
 .download-link-mobile-trigger:hover,
 .download-link-mobile-trigger:focus-visible {
-  background: rgb(255 255 255 / 0.22);
+  --download-link-glow: 0.775;
 }
 
 .download-link-mobile-trigger:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .download-link-mobile-trigger:focus-visible {
@@ -1255,11 +1265,9 @@ button, input, select, textarea {
   }
 
   .download-link-mobile-trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: min(100%, 23rem);
-    margin-bottom: 2rem;
+    width: 42px;
+    min-height: 42px;
+    margin-bottom: 0;
   }
 
   .demo-container-wrapper {
@@ -1291,6 +1299,12 @@ button, input, select, textarea {
   .trio-container,
   .testimonials-container {
     gap: 2.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-desktop-download-link {
+    display: none;
   }
 }
 
