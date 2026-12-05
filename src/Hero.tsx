@@ -7,6 +7,7 @@ import { Navbar } from './components/Navbar'
 import { BrushRevealWord } from './components/BrushRevealWord'
 import { HeroOverlayPreview } from './components/HeroOverlayPreview'
 import { PricingContent } from './components/PricingContent'
+import { DownloadLinkForm } from './components/DownloadLinkForm'
 import { supabase } from './lib/supabase'
 import { DESKTOP_DOWNLOAD_URL, MAC_DOWNLOAD_URL } from './lib/desktopDownload'
 
@@ -312,6 +313,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
               )}
             </div>
           </div>
+          <DownloadLinkForm />
         </div>
 
         <div className="demo-container-wrapper">

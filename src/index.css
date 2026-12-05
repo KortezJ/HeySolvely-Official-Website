@@ -1095,6 +1095,122 @@ button, input, select, textarea {
   flex-shrink: 0;
 }
 
+.download-link-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 31rem);
+  margin: -1.25rem auto 2.5rem;
+  padding: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+  text-align: center;
+  box-shadow: 0 12px 28px rgb(21 75 126 / 0.08);
+}
+
+.download-link-form-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.download-link-form-copy strong {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.download-link-form-copy span {
+  font-size: 0.78rem;
+  color: rgb(255 255 255 / 0.82);
+}
+
+.download-link-form-fields {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.download-link-form-fields input,
+.download-link-form-fields select,
+.download-link-form-fields button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.download-link-form-fields input,
+.download-link-form-fields select {
+  padding: 0 0.75rem;
+  color: #172336;
+  background: #ffffff;
+}
+
+.download-link-form-fields input {
+  min-width: 0;
+  flex: 1;
+}
+
+.download-link-form-fields select {
+  width: 6.5rem;
+}
+
+.download-link-form-fields button {
+  flex: 0 0 auto;
+  padding: 0 0.9rem;
+  color: #ffffff;
+  background: #087fcf;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.download-link-form-fields button:hover:not(:disabled) {
+  background: #006eaf;
+  transform: translateY(-1px);
+}
+
+.download-link-form-fields button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.download-link-form-fields :is(input, select, button):focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.download-link-form-status {
+  margin: 0.65rem 0 0;
+  font-size: 0.78rem;
+}
+
+.download-link-form-status.is-error {
+  color: #ffe1e1;
+}
+
+.download-link-form-status.is-sent {
+  color: #e2ffe9;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Hero demo */
 .demo-container-wrapper {
   position: relative;
@@ -1165,12 +1281,113 @@ button, input, select, textarea {
 }
 
 @media (max-width: 768px) {
+  .landing-page {
+    --landing-gutter: 1rem;
+  }
+
   .hero-section {
-    padding-top: 5rem;
+    padding-top: 5.5rem;
+    padding-bottom: 3.5rem;
   }
 
   .header-nav {
     display: none;
+  }
+
+  .hero-content {
+    max-width: 34rem;
+    padding-inline: 1rem;
+  }
+
+  .hero-title {
+    max-width: 23rem;
+    font-size: clamp(2.25rem, 10vw, 3.35rem);
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+  }
+
+  .hero-title-word {
+    white-space: normal;
+  }
+
+  .hero-subtitle {
+    max-width: 23rem;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .hero-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-actions .download-link {
+    width: min(100%, 18rem);
+  }
+
+  .download-link-form {
+    width: min(100%, 23rem);
+    margin-bottom: 2rem;
+  }
+
+  .download-link-form-fields {
+    flex-wrap: wrap;
+  }
+
+  .download-link-form-fields input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .download-link-form-fields select,
+  .download-link-form-fields button {
+    flex: 1 1 0;
+  }
+
+  .demo-container-wrapper {
+    padding-inline: 1rem;
+  }
+
+  .demo-frame {
+    aspect-ratio: 1.18 / 1;
+    min-height: min(30rem, 92vw);
+    border-radius: 11px;
+  }
+
+  .product-section,
+  .feature-section,
+  .how-it-works-section,
+  .trio-section,
+  .testimonials-section {
+    padding-inline: 1rem;
+  }
+
+  .product-section {
+    padding-top: 3.5rem;
+    padding-bottom: 4.5rem;
+  }
+
+  .product-container,
+  .feature-container,
+  .how-it-works-container,
+  .trio-container,
+  .testimonials-container {
+    gap: 2.25rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-title {
+    max-width: 20rem;
+    font-size: 2.15rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.95rem;
   }
 }
 
