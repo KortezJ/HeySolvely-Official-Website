@@ -8,9 +8,9 @@
 }
 
 .hero-overlay-preview {
-  --preview-blue-top: #0077c2;
-  --preview-blue-bottom: #005085;
-  --preview-blue-highlight: #7dd3fc;
+  --preview-blue-top: #2d9fe8;
+  --preview-blue-bottom: #1689d2;
+  --preview-blue-highlight: #60b9f4;
   --frame-width: calc(100cqw - 2 * var(--preview-overhang));
   --frame-height: calc(100cqh - 2 * var(--preview-overhang));
   --frame-inset-x: clamp(12px, var(--frame-width) * 0.04, 32px);
