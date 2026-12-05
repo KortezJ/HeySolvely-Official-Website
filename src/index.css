@@ -1098,11 +1098,13 @@ button, input, select, textarea {
 .download-link-mobile-trigger {
   --download-base: #2d9fe8;
   --download-highlight: #60b9f4;
-  display: inline-grid;
-  place-items: center;
-  width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
   min-height: 42px;
-  padding: 0;
+  padding: 0 14px;
   border: 0;
   border-radius: 14px;
   background-color: var(--download-base);
@@ -1115,7 +1117,17 @@ button, input, select, textarea {
     inset 0 6px 12px rgb(255 255 255 / 0.12),
     0 1.5px 3px rgb(19 55 84 / 0.24);
   color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
   cursor: pointer;
+}
+
+.download-link-mobile-trigger svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .download-link-mobile-trigger:hover,
@@ -1265,7 +1277,8 @@ button, input, select, textarea {
   }
 
   .download-link-mobile-trigger {
-    width: 42px;
+    width: auto;
+    min-width: 182px;
     min-height: 42px;
     margin-bottom: 0;
   }

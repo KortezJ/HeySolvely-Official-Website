@@ -161,6 +161,10 @@ async function startCheckout(request: Request, context: BillingContext, user: Us
     customer: customer.id,
     line_items: [{ price: priceId, quantity: 1 }],
     client_reference_id: user.id,
+    // Managed Payments requires product tax codes on this Stripe account.
+    // Keep it off until Stripe Tax/merchant-of-record configuration is
+    // intentionally completed for Solvely.
+    managed_payments: { enabled: false },
     subscription_data: {
       billing_mode: { type: 'flexible' },
       metadata: { solvely_user_id: user.id },

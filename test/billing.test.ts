@@ -62,6 +62,7 @@ test('annual checkout uses the server price and binds it to the signed-in user',
   assert.equal(checkoutForm.get('line_items[0][price]'), 'price_annual')
   assert.equal(checkoutForm.get('customer'), customerId)
   assert.equal(checkoutForm.get('client_reference_id'), userId)
+  assert.equal(checkoutForm.get('managed_payments[enabled]'), 'false')
   assert.equal(checkoutForm.get('subscription_data[metadata][solvely_user_id]'), userId)
   assert.equal(checkoutForm.get('success_url'), 'https://solvely.example/pricing?checkout=returned')
 })

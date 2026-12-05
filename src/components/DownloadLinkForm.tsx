@@ -119,10 +119,12 @@ export function DownloadLinkForm({ authReady = true, onAuthRequest, session }: D
         aria-label="Send the desktop app link to email"
         title="Send the desktop app link to email"
       >
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m21.5 3.5-7.3 17-3.8-7.1-7.1-3.8 18.2-6.1Z" />
-          <path d="m10.4 13.4 5.2-5.2" />
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+          <g transform="translate(3 3)" fill="currentColor">
+            <path d="m11.544.458c-.413-.414-1.016-.562-1.573-.381L1.078,2.935C.486,3.125.077,3.627.01,4.244c-.068.618.224,1.197.761,1.511l2.784,1.63,2.74-2.74c.293-.293.768-.293,1.061,0,.293.293.293.768,0,1.061l-2.736,2.736,1.626,2.789c.283.486.784.771,1.334.771.058,0,.116-.003.175-.01.618-.067,1.12-.476,1.311-1.068l2.858-8.894c.179-.557.033-1.159-.38-1.572Z" />
+          </g>
         </svg>
+        <span>Send download link</span>
       </button>
 
       <dialog
