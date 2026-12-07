@@ -8,6 +8,7 @@ import { BrushRevealWord } from './components/BrushRevealWord'
 import { HeroOverlayPreview } from './components/HeroOverlayPreview'
 import { PricingContent } from './components/PricingContent'
 import { DownloadLinkForm } from './components/DownloadLinkForm'
+import { EmbeddedOnboarding } from './components/EmbeddedOnboarding'
 import { supabase } from './lib/supabase'
 import { DESKTOP_DOWNLOAD_URL, MAC_DOWNLOAD_URL } from './lib/desktopDownload'
 import { getOnboardingProfile } from './lib/onboarding'
@@ -16,10 +17,16 @@ const heroTitle = '#1 Invisible AI Tutor That Sees, Solves, and Explains'
 const heroTitleParts = [...heroTitle.matchAll(/\S+|\s+/g)]
 
 export function Hero({ showPricing = false }: { showPricing?: boolean }) {
+  const localOnboardingPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).get('test') === '1'
   const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const [authMode, setAuthMode] = useState<AuthMode | null>(null)
+  const [authMode, setAuthMode] = useState<AuthMode | null>(() => {
+    const requestedAuth = new URLSearchParams(window.location.search).get('auth')
+    return requestedAuth === 'sign-in' || requestedAuth === 'sign-up' ? requestedAuth : null
+  })
   const [session, setSession] = useState<Session | null>(null)
   const [authReady, setAuthReady] = useState(false)
+  const [showOnboarding, setShowOnboarding] = useState(localOnboardingPreview)
+  const [onboardingPreview, setOnboardingPreview] = useState(localOnboardingPreview)
   const landingPageRef = useRef<HTMLDivElement>(null)
 
   const cycleWords = ['study smarter', 'solve homework', 'prepare for exams', 'learn faster']
@@ -57,13 +64,14 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
       setSession(nextSession)
       setAuthReady(true)
 
-      if (!nextSession || window.location.pathname === '/onboarding') return
+      if (!nextSession) return
 
       const { data: profile, error } = await getOnboardingProfile(nextSession.user.id)
       if (!isMounted || error || profile?.onboarding_completed === true) return
 
-      const next = showPricing ? '/pricing' : '/'
-      window.location.assign(`/onboarding?next=${encodeURIComponent(next)}`)
+      setOnboardingPreview(false)
+      setAuthMode(null)
+      setShowOnboarding(true)
     }
 
     void supabase.auth.getSession().then(({ data, error }) => {
@@ -232,6 +240,18 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
     await supabase.auth.signOut()
   }
 
+  function handleAuthenticated(nextSession: Session) {
+    setSession(nextSession)
+    setAuthMode(null)
+    setOnboardingPreview(false)
+    setShowOnboarding(true)
+  }
+
+  function finishEmbeddedOnboarding() {
+    setShowOnboarding(false)
+    setOnboardingPreview(false)
+  }
+
   const faqs = [
     {
       question: "How does Solvely work during study and learning sessions?",
@@ -257,11 +277,18 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
         session={session}
         onSignOut={() => void signOut()}
         onAuthClick={(mode) => {
+          setOnboardingPreview(false)
           setAuthMode(mode)
         }}
       />
 
-      {showPricing ? <PricingContent accessToken={session?.access_token} onSignIn={() => setAuthMode('sign-in')} /> : <>
+      {showOnboarding ? (
+        <EmbeddedOnboarding
+          session={session}
+          previewMode={onboardingPreview}
+          onComplete={finishEmbeddedOnboarding}
+        />
+      ) : showPricing ? <PricingContent accessToken={session?.access_token} onSignIn={() => setAuthMode('sign-in')} /> : <>
       {/* Main Hero Section with Cluely Gradient & Background */}
       <section className="hero-section">
         <div className="hero-content">
@@ -672,6 +699,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
                   <li><a href="/#faq" className="cluely-link">FAQ</a></li>
                   <li><a href="#" className="cluely-link">Study Guides</a></li>
                   <li><a href="#" className="cluely-link">Documentation</a></li>
+                  <li><a href="/compare" className="cluely-link">Compare study tools</a></li>
                   <li><a href="/blog" className="cluely-link">Blog</a></li>
                 </ul>
               </div>
@@ -746,7 +774,8 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
       {authMode && (
         <AuthModal
           mode={authMode}
-          redirectTo={`${window.location.origin}/onboarding${showPricing ? '?next=%2Fpricing' : ''}`}
+          redirectTo={`${window.location.origin}${showPricing ? '/pricing' : '/'}`}
+          onAuthenticated={handleAuthenticated}
           onClose={() => {
             setAuthMode(null)
           }}

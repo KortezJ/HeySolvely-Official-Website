@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 
 export type AuthMode = 'sign-in' | 'sign-up'
@@ -8,9 +9,10 @@ interface AuthModalProps {
   onClose: () => void
   onModeChange: (mode: AuthMode) => void
   redirectTo?: string
+  onAuthenticated?: (session: Session) => void
 }
 
-export function AuthModal({ mode, onClose, onModeChange, redirectTo }: AuthModalProps) {
+export function AuthModal({ mode, onClose, onModeChange, redirectTo, onAuthenticated }: AuthModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const previousModeHeight = useRef<number | null>(null)
@@ -114,6 +116,16 @@ export function AuthModal({ mode, onClose, onModeChange, redirectTo }: AuthModal
 
       if (isSignUp && !result.data.session) {
         setSuccessMessage('Account created. Check your email to confirm your account, then sign in.')
+        return
+      }
+
+      if (result.data.session && onAuthenticated) {
+        onAuthenticated(result.data.session)
+        return
+      }
+
+      if (window.location.pathname !== '/desktop-auth') {
+        window.location.assign(authRedirectUrl)
         return
       }
 

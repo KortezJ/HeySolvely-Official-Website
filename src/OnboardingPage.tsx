@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { AuthModal, type AuthMode } from './components/AuthModal'
-import { DESKTOP_DOWNLOAD_URL } from './lib/desktopDownload'
+import { RewardWave } from './components/RewardWave'
 import {
   FREE_STARTER_USES,
   getOnboardingProfile,
@@ -12,27 +12,28 @@ import { supabase } from './lib/supabase'
 
 const onboardingQuestions = [
   {
-    key: 'studyFocus' as const,
-    title: 'What are you studying right now?',
-    description: 'Choose the area you want Solvely to help with most.',
-    options: ['Math & science', 'Writing & humanities', 'Coding & computer science', 'A little bit of everything'],
+    key: 'educationLevel' as const,
+    title: 'What is your education level?',
+    description: 'This helps us tailor your first study experience.',
+    options: ['Middle school', 'High school', 'College / university', 'Graduate school', 'Other / continuing education'],
   },
   {
-    key: 'studyMoment' as const,
-    title: 'When do you want Solvely by your side?',
-    description: 'This helps us shape your first study experience.',
-    options: ['Homework help', 'Lecture notes & transcripts', 'Exam preparation', 'Daily study sessions'],
+    key: 'studyUseCase' as const,
+    title: 'What will you use Solvely for most?',
+    description: 'Choose what you want the most help with right now.',
+    options: ['Homework help', 'Lecture notes & transcripts', 'Exam preparation', 'Understanding difficult topics', 'All of the above'],
   },
   {
-    key: 'studyGoal' as const,
-    title: 'What is your biggest study goal?',
-    description: 'There is no wrong answer—pick what matters most today.',
-    options: ['Understand difficult topics', 'Work through problems faster', 'Build better study habits', 'Improve my grades'],
+    key: 'discoverySource' as const,
+    title: 'Where did you find us?',
+    description: 'This helps us understand which channels are reaching students.',
+    options: ['TikTok', 'YouTube', 'Instagram', 'Facebook', 'Google / search', 'Friend or classmate', 'Discord / online community', 'Other'],
   },
 ] as const
 
 type OnboardingStep = 0 | 1 | 2
 type PageState = 'checking' | 'needs-auth' | 'questions' | 'saving' | 'reward' | 'error'
+type SelectedOptions = Partial<Record<keyof OnboardingAnswers, string>>
 
 function getSafeNextPath() {
   const requestedNext = new URLSearchParams(window.location.search).get('next')
@@ -41,9 +42,9 @@ function getSafeNextPath() {
 }
 
 const blankAnswers: OnboardingAnswers = {
-  studyFocus: '',
-  studyMoment: '',
-  studyGoal: '',
+  educationLevel: '',
+  studyUseCase: '',
+  discoverySource: '',
 }
 
 export function OnboardingPage() {
@@ -52,10 +53,18 @@ export function OnboardingPage() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
   const [step, setStep] = useState<OnboardingStep>(0)
   const [answers, setAnswers] = useState<OnboardingAnswers>(blankAnswers)
+  const [selectedOptions, setSelectedOptions] = useState<SelectedOptions>({})
+  const [otherAnswers, setOtherAnswers] = useState<SelectedOptions>({})
   const [errorMessage, setErrorMessage] = useState('')
   const nextPath = getSafeNextPath()
+  const previewMode = import.meta.env.DEV && new URLSearchParams(window.location.search).get('test') === '1'
 
   useEffect(() => {
+    if (previewMode) {
+      setPageState('questions')
+      return undefined
+    }
+
     if (!supabase) {
       setErrorMessage('Authentication is not configured yet. Add the Supabase values to .env.local.')
       setPageState('error')
@@ -107,13 +116,26 @@ export function OnboardingPage() {
       isMounted = false
       authListener.subscription.unsubscribe()
     }
-  }, [nextPath])
+  }, [nextPath, previewMode])
 
   const question = onboardingQuestions[step]
-  const selectedAnswer = answers[question.key]
+  const selectedOption = selectedOptions[question.key]
+  const otherOption = question.options.find((option) => option.toLowerCase().startsWith('other'))
+  const isOtherSelection = selectedOption === otherOption
+  const selectedAnswer = isOtherSelection ? otherAnswers[question.key]?.trim() || '' : answers[question.key]
 
   function updateAnswer(value: string) {
-    setAnswers((previous) => ({ ...previous, [question.key]: value }))
+    const isOther = value.toLowerCase().startsWith('other')
+    setSelectedOptions((previous) => ({ ...previous, [question.key]: value }))
+    setAnswers((previous) => ({ ...previous, [question.key]: isOther ? '' : value }))
+    if (isOther) {
+      setOtherAnswers((previous) => ({ ...previous, [question.key]: previous[question.key] || '' }))
+    }
+    setErrorMessage('')
+  }
+
+  function updateOtherAnswer(value: string) {
+    setOtherAnswers((previous) => ({ ...previous, [question.key]: value }))
     setErrorMessage('')
   }
 
@@ -137,6 +159,10 @@ export function OnboardingPage() {
     }
 
     if (!session) {
+      if (previewMode) {
+        setPageState('reward')
+        return
+      }
       setPageState('needs-auth')
       setAuthMode('sign-in')
       return
@@ -226,29 +252,21 @@ export function OnboardingPage() {
   if (pageState === 'reward') {
     return (
       <main className="onboarding-page" aria-live="polite">
-        <section className="auth-modal onboarding-card onboarding-reward-card">
-          <div className="auth-modal-content">
-            <div className="reward-animation" aria-hidden="true">
-              <span className="reward-spark reward-spark-one" />
-              <span className="reward-spark reward-spark-two" />
-              <span className="reward-spark reward-spark-three" />
-              <span className="reward-orb">✓</span>
+        <RewardWave>
+          <section className="auth-modal onboarding-card onboarding-reward-card">
+            <div className="auth-modal-content">
+              <div className="auth-modal-header">
+                <h1>{FREE_STARTER_USES} free uses unlocked</h1>
+                <p className="auth-description">Try Solvely on your next question.</p>
+              </div>
+              <div className="auth-modal-footer">
+                <button className="download-link download-link-mac auth-submit onboarding-auth-button" type="button" onClick={() => window.location.assign(nextPath)}>
+                  Continue
+                </button>
+              </div>
             </div>
-            <div className="auth-modal-header">
-              <p className="auth-brand">You’re all set</p>
-              <h1>You got {FREE_STARTER_USES} free uses</h1>
-              <p className="auth-description">Your starter uses are ready. Download HeySolvely and try it on your next question.</p>
-            </div>
-            <a className="download-link auth-submit onboarding-auth-button" href={DESKTOP_DOWNLOAD_URL} target="_blank" rel="noreferrer">
-              Get the desktop app
-            </a>
-            <div className="auth-modal-footer">
-              <button className="onboarding-text-button" type="button" onClick={() => window.location.assign(nextPath)}>
-                Continue to HeySolvely
-              </button>
-            </div>
-          </div>
-        </section>
+          </section>
+        </RewardWave>
       </main>
     )
   }
@@ -264,6 +282,8 @@ export function OnboardingPage() {
             </div>
           </div>
 
+          {previewMode && <p className="onboarding-preview-note">Preview mode — answers will not be saved.</p>}
+
           <form className="onboarding-form" onSubmit={(event) => void handleAdvance(event)}>
             <fieldset>
               <legend>{question.title}</legend>
@@ -274,21 +294,32 @@ export function OnboardingPage() {
                     className="onboarding-option"
                     type="button"
                     key={option}
-                    aria-pressed={selectedAnswer === option}
+                    aria-pressed={selectedOption === option}
                     onClick={() => updateAnswer(option)}
                   >
-                    <span className="onboarding-option-check" aria-hidden="true">✓</span>
                     <span>{option}</span>
                   </button>
                 ))}
               </div>
+              {isOtherSelection && (
+                <label className="onboarding-other-field">
+                  <span>{question.key === 'educationLevel' ? 'Tell us more about your education' : 'Tell us where you found us'}</span>
+                  <input
+                    type="text"
+                    value={otherAnswers[question.key] || ''}
+                    placeholder={question.key === 'educationLevel' ? 'e.g. trade school or adult learner' : 'e.g. Reddit or another website'}
+                    onChange={(event) => updateOtherAnswer(event.target.value)}
+                    required
+                  />
+                </label>
+              )}
             </fieldset>
 
             {errorMessage && <p className="auth-message auth-error" role="alert">{errorMessage}</p>}
 
             <div className="onboarding-actions">
               {step > 0 ? (
-                <button className="onboarding-back-button" type="button" onClick={goBack} disabled={pageState === 'saving'}>
+                <button className="download-link onboarding-back-button" type="button" onClick={goBack} disabled={pageState === 'saving'}>
                   Back
                 </button>
               ) : <span />}

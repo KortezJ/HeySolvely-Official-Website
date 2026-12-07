@@ -4,9 +4,9 @@ import { supabase } from './supabase'
 export const FREE_STARTER_USES = 5
 
 export interface OnboardingAnswers {
-  studyFocus: string
-  studyMoment: string
-  studyGoal: string
+  educationLevel: string
+  studyUseCase: string
+  discoverySource: string
 }
 
 interface OnboardingProfileRow {

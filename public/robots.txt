@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /desktop-auth
+Disallow: /onboarding
+
+Sitemap: https://www.heysolvely.com/sitemap.xml

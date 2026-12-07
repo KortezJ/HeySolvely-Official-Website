@@ -17,6 +17,7 @@
     "@fontsource/inter": "^5.3.0",
     "@fontsource/open-runde": "^5.3.0",
     "@supabase/supabase-js": "https://registry.npmjs.org/@supabase/supabase-js/-/supabase-js-2.119.2.tgz",
+    "distortion-waves": "^0.1.0",
     "geist": "^1.9.2",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",

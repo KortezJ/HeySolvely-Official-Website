@@ -1,18 +1,23 @@
 import { useState } from 'react'
 import { billingPlans, type BillingPlanId } from '../lib/billingPlans'
+import { BrushRevealWord } from './BrushRevealWord'
 import './PricingContent.css'
 
-const billingOptions = ['monthly', 'annual'] as const
+const billingOptions = [
+  { value: 'monthly', label: 'Bill Monthly' },
+  { value: 'annual', label: 'Bill Yearly' },
+] as const
+type BillingOption = typeof billingOptions[number]['value']
 const includedFeatures = [
-  'Live help with questions on your screen',
-  'Step-by-step explanations and hints',
-  'Real-time lecture transcription',
+  'Quick answers for math, science, coding, and more',
+  'Step-by-step explanations that show the work',
+  'Real-time lecture transcription and organized notes',
 ]
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 const formatPrice = (cents: number) => dollars.format(cents / 100)
 
 export function PricingContent({ accessToken, onSignIn }: { accessToken?: string; onSignIn: () => void }) {
-  const [billing, setBilling] = useState<(typeof billingOptions)[number]>('monthly')
+  const [billing, setBilling] = useState<BillingOption>('monthly')
   const [pendingPlan, setPendingPlan] = useState<BillingPlanId | null>(null)
   const [checkoutError, setCheckoutError] = useState<{ plan: BillingPlanId; message: string } | null>(null)
   const returnedFromCheckout = new URLSearchParams(window.location.search).get('checkout') === 'returned'
@@ -57,8 +62,31 @@ export function PricingContent({ accessToken, onSignIn }: { accessToken?: string
   return (
     <main id="pricing" className="hero-section pricing-hero">
       <div className="hero-content">
-        <h1 className="hero-title">Choose your Solvely plan</h1>
-        <p className="hero-subtitle">Get screen help, step-by-step explanations, and live transcription on any plan.</p>
+        <h1 className="hero-title" aria-label="Choose a Solvely AI Homework Help Plan">
+          <span className="hero-title-word" aria-hidden="true">Choose a </span>
+          <BrushRevealWord word="Solvely" offset={0} />
+          <span className="hero-title-word" aria-hidden="true"> AI Homework Help Plan</span>
+        </h1>
+        <p className="hero-subtitle">Get quick homework help, step-by-step explanations, and real-time lecture support for math, science, coding, and more—so you can understand the work, not just finish it.</p>
+        <fieldset className="pricing-billing-toggle pricing-billing-toggle--hero" aria-label="Billing period">
+          <legend>Billing period</legend>
+          {billingOptions.map((option) => (
+            <label key={option.value}>
+              <input
+                type="radio"
+                name="pricing-billing-period"
+                value={option.value}
+                checked={billing === option.value}
+                disabled={pendingPlan !== null}
+                onChange={() => setBilling(option.value)}
+              />
+              <span>
+                {option.label}
+                {option.value === 'annual' && <em className="pricing-billing-toggle-saving"> -20%</em>}
+              </span>
+            </label>
+          ))}
+        </fieldset>
         {returnedFromCheckout && <p className="pricing-checkout-return" role="status">
           Returned from Stripe Checkout. Your plan updates once payment is confirmed.
         </p>}
@@ -74,23 +102,6 @@ export function PricingContent({ accessToken, onSignIn }: { accessToken?: string
               <header className="pricing-option-header">
                 <div className="pricing-option-heading">
                   <h2>{plan.name}</h2>
-                  {flexible && (
-                    <fieldset className="pricing-billing-toggle" aria-label="Billing period">
-                      {billingOptions.map((option) => (
-                        <label key={option}>
-                          <input
-                            type="radio"
-                            name="pricing-billing-period"
-                            value={option}
-                            checked={billing === option}
-                            disabled={pendingPlan !== null}
-                            onChange={() => setBilling(option)}
-                          />
-                          <span>{billingPlans[option].name}</span>
-                        </label>
-                      ))}
-                    </fieldset>
-                  )}
                 </div>
                 <p className="pricing-option-description">{plan.description}</p>
               </header>

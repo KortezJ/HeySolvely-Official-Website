@@ -1,13 +1,148 @@
+import { useEffect } from 'react'
 import { Hero } from './Hero'
 import { DesktopAuthPage } from './DesktopAuthPage'
 import { OnboardingPage } from './OnboardingPage'
+import { ComparisonIndexPage, ComparisonPage } from './components/ComparisonPage'
+import { getComparison } from './lib/comparisons'
+import { applySeoMetadata, SITE_URL, type SeoConfig } from './lib/seo'
+
+const pricingDescription = 'Choose a Solvely plan for quick homework help, math and science answers, step-by-step explanations, and real-time lecture transcription.'
+const comparisonIndexDescription = 'Compare HeySolvely with leading homework helpers and study apps for screen-aware help, step-by-step explanations, lecture support, and study workflows.'
+
+const seoByPath: Record<string, SeoConfig> = {
+  '/': {
+    title: 'Solvely | AI Homework Help with Step-by-Step Explanations',
+    description: 'Solvely is an AI study assistant for quick homework help, math and science explanations, lecture transcription, and clear step-by-step answers.',
+    path: '/',
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          '@id': `${SITE_URL}/#organization`,
+          name: 'Solvely',
+          url: SITE_URL,
+        },
+        {
+          '@type': 'WebSite',
+          '@id': `${SITE_URL}/#website`,
+          name: 'Solvely',
+          url: SITE_URL,
+          publisher: { '@id': `${SITE_URL}/#organization` },
+        },
+        {
+          '@type': 'SoftwareApplication',
+          '@id': `${SITE_URL}/#software`,
+          name: 'Solvely',
+          applicationCategory: 'EducationalApplication',
+          operatingSystem: 'Windows, macOS',
+          description: 'An AI study assistant that provides homework help, step-by-step explanations, and real-time lecture transcription.',
+          url: SITE_URL,
+          publisher: { '@id': `${SITE_URL}/#organization` },
+        },
+      ],
+    },
+  },
+  '/pricing': {
+    title: 'Solvely Pricing | AI Homework Help & Study Plans',
+    description: pricingDescription,
+    path: '/pricing',
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': `${SITE_URL}/pricing#webpage`,
+      name: 'Solvely Pricing',
+      url: `${SITE_URL}/pricing`,
+      description: pricingDescription,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      about: { '@id': `${SITE_URL}/#software` },
+    },
+  },
+  '/desktop-auth': {
+    title: 'Sign In to Solvely Desktop',
+    description: 'Sign in to connect your Solvely account with the desktop study assistant.',
+    path: '/desktop-auth',
+    robots: 'noindex,nofollow',
+  },
+  '/onboarding': {
+    title: 'Set Up Your Solvely Study Assistant',
+    description: 'Personalize your Solvely study assistant experience.',
+    path: '/onboarding',
+    robots: 'noindex,nofollow',
+  },
+  '/blog': {
+    title: 'Solvely Study Guides and Homework Help',
+    description: 'Study guides, practical homework help, and learning strategies from Solvely.',
+    path: '/blog',
+    robots: 'noindex,follow',
+  },
+}
+
+function getSeoConfig(path: string): SeoConfig {
+  const directConfig = seoByPath[path]
+  if (directConfig) return directConfig
+
+  if (path === '/compare') {
+    return {
+      title: 'HeySolvely vs Other AI Study Tools | Comparisons',
+      description: comparisonIndexDescription,
+      path: '/compare',
+      structuredData: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/compare#collection`,
+        name: 'HeySolvely AI Study Tool Comparisons',
+        url: `${SITE_URL}/compare`,
+        description: comparisonIndexDescription,
+      },
+    }
+  }
+
+  const comparison = path.startsWith('/compare/')
+    ? getComparison(path.slice('/compare/'.length))
+    : undefined
+  if (comparison) {
+    return {
+      title: comparison.seoTitle,
+      description: comparison.seoDescription,
+      path,
+      structuredData: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        '@id': `${SITE_URL}${path}#webpage`,
+        name: comparison.seoTitle,
+        url: `${SITE_URL}${path}`,
+        description: comparison.seoDescription,
+        about: { '@id': `${SITE_URL}/#software` },
+      },
+    }
+  }
+
+  return seoByPath['/']
+}
 
 function App() {
-  if (window.location.pathname === '/desktop-auth') return <DesktopAuthPage />
-  if (['/onboarding', '/onboarding/'].includes(window.location.pathname)) return <OnboardingPage />
-  if (['/pricing', '/pricing/'].includes(window.location.pathname)) return <Hero showPricing />
-  if (['/blog', '/blog/'].includes(window.location.pathname)) {
-    return (
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+
+  useEffect(() => {
+    applySeoMetadata(getSeoConfig(path))
+  }, [path])
+
+  const onboardingPreviewRoute = import.meta.env.DEV
+    && window.location.pathname === '/onboarding'
+    && new URLSearchParams(window.location.search).get('test') === '1'
+  let page = <Hero />
+  if (onboardingPreviewRoute) page = <Hero />
+  else if (path === '/compare') page = <ComparisonIndexPage />
+  else if (path.startsWith('/compare/')) {
+    const comparison = getComparison(path.slice('/compare/'.length))
+    page = comparison ? <ComparisonPage comparison={comparison} /> : <ComparisonIndexPage />
+  }
+  else if (window.location.pathname === '/desktop-auth') page = <DesktopAuthPage />
+  else if (['/onboarding', '/onboarding/'].includes(window.location.pathname)) page = <OnboardingPage />
+  else if (['/pricing', '/pricing/'].includes(window.location.pathname)) page = <Hero showPricing />
+  else if (['/blog', '/blog/'].includes(window.location.pathname)) {
+    page = (
       <main className="blog-page">
         <a href="/">Back to HeySolvely</a>
         <h1>Blog</h1>
@@ -15,7 +150,12 @@ function App() {
       </main>
     )
   }
-  return <Hero />
+
+  return (
+    <>
+      {page}
+    </>
+  )
 }
 
 export default App

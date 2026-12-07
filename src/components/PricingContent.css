@@ -4,7 +4,7 @@
 
 .pricing-hero .hero-subtitle {
   max-width: 42ch;
-  margin-bottom: clamp(1.75rem, 5vw, 3.5rem);
+  margin-bottom: 1.25rem;
 }
 
 .pricing-options {
@@ -62,11 +62,29 @@
 .pricing-billing-toggle {
   display: flex;
   gap: 2px;
+  align-items: center;
   min-width: 0;
+  margin: 0;
   padding: 3px;
   border: 1px solid #dce7f0;
   border-radius: 999px;
   background: #edf4fa;
+}
+
+.pricing-billing-toggle--hero {
+  margin: 0 auto clamp(1.75rem, 5vw, 3.5rem);
+}
+
+.pricing-billing-toggle legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .pricing-billing-toggle label {
@@ -89,6 +107,17 @@
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.4;
+}
+
+.pricing-billing-toggle--hero label span {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.84rem;
+}
+
+.pricing-billing-toggle-saving {
+  color: #0a9b62;
+  font-style: normal;
+  font-weight: 700;
 }
 
 .pricing-billing-toggle input:checked + span {
@@ -213,6 +242,10 @@
 
 @media (max-width: 680px) {
   .pricing-hero .hero-subtitle {
+    margin-bottom: 1rem;
+  }
+
+  .pricing-billing-toggle--hero {
     margin-bottom: 1.35rem;
   }
 
