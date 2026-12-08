@@ -3502,6 +3502,32 @@ button, input, select, textarea {
   -webkit-backdrop-filter: blur(6px);
 }
 
+.onboarding-test-button {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 70;
+  min-height: 2.5rem;
+  padding: 0.65rem 0.9rem;
+  color: #fff;
+  background: #2e333d;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(15 35 56 / 0.2);
+  font: 600 0.82rem/1 var(--font-body);
+  cursor: pointer;
+}
+
+.onboarding-test-button:hover,
+.onboarding-test-button:focus-visible {
+  background: #222731;
+}
+
+.onboarding-test-button:focus-visible {
+  outline: 2px solid #75c7f7;
+  outline-offset: 3px;
+}
+
 .embedded-onboarding-shell .onboarding-card {
   position: relative;
   inset: auto;

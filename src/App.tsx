@@ -11,8 +11,8 @@ const comparisonIndexDescription = 'Compare HeySolvely with leading homework hel
 
 const seoByPath: Record<string, SeoConfig> = {
   '/': {
-    title: 'Solvely | AI Homework Help with Step-by-Step Explanations',
-    description: 'Solvely is an AI study assistant for quick homework help, math and science explanations, lecture transcription, and clear step-by-step answers.',
+    title: 'Solvely | On-Screen AI Tutor for Homework Help',
+    description: 'Solvely is an invisible on-screen AI tutor for quick homework help, math and science explanations, lecture transcription, and clear step-by-step answers.',
     path: '/',
     structuredData: {
       '@context': 'https://schema.org',
@@ -36,7 +36,7 @@ const seoByPath: Record<string, SeoConfig> = {
           name: 'Solvely',
           applicationCategory: 'EducationalApplication',
           operatingSystem: 'Windows, macOS',
-          description: 'An AI study assistant that provides homework help, step-by-step explanations, and real-time lecture transcription.',
+          description: 'An invisible on-screen AI tutor that provides homework help, step-by-step explanations, and real-time lecture transcription.',
           url: SITE_URL,
           publisher: { '@id': `${SITE_URL}/#organization` },
         },

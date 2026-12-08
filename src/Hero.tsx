@@ -282,6 +282,21 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
         }}
       />
 
+      {import.meta.env.DEV && !showOnboarding && (
+        <button
+          className="onboarding-test-button"
+          data-testid="test-onboarding-flow"
+          type="button"
+          onClick={() => {
+            setAuthMode(null)
+            setOnboardingPreview(true)
+            setShowOnboarding(true)
+          }}
+        >
+          Test onboarding flow
+        </button>
+      )}
+
       {showOnboarding ? (
         <EmbeddedOnboarding
           session={session}
