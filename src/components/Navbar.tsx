@@ -120,7 +120,7 @@ export function Navbar({
       name: 'Capture',
       title: 'Instant Capture',
       description: 'Screenshots and exam captures, solved in real-time.',
-      href: '/#features',
+      href: '/features/instant-capture',
       bg: 'rgba(0, 162, 255, 0.1)',
       hoverBg: 'rgba(0, 162, 255, 0.4)',
       badgeBg: 'rgb(116, 212, 255)',
@@ -137,7 +137,7 @@ export function Navbar({
       name: 'Editor',
       title: 'Step-by-Step AI',
       description: 'Detailed mathematical proofs, reasoning, and solutions.',
-      href: '/#features',
+      href: '/features/step-by-step',
       bg: 'rgba(255, 162, 0, 0.1)',
       hoverBg: 'rgba(255, 162, 0, 0.4)',
       badgeBg: 'rgb(255, 204, 102)',
@@ -152,7 +152,7 @@ export function Navbar({
       name: 'Dashboard',
       title: 'Study Vault',
       description: 'Keep every problem, solution, and review set organized.',
-      href: '/#features',
+      href: '/features/study-vault',
       bg: 'rgba(0, 255, 72, 0.1)',
       hoverBg: 'rgba(0, 255, 72, 0.3)',
       badgeBg: 'rgb(102, 255, 153)',
@@ -167,9 +167,9 @@ export function Navbar({
     },
     {
       name: 'Local AI',
-      title: 'Private AI',
-      description: 'Runs discreetly and privately in the background on your device.',
-      href: '/#undetectability',
+      title: 'Focus Mode',
+      description: 'A private, low-distraction overlay that stays out of your way.',
+      href: '/features/focus-mode',
       bg: 'rgb(40, 40, 65)',
       hoverBg: 'rgb(62, 62, 128)',
       badgeBg: 'rgb(168, 140, 255)',
@@ -183,7 +183,7 @@ export function Navbar({
       name: 'Share',
       title: 'Share & Export',
       description: 'Export solutions to PDF, LaTeX, or share with classmates.',
-      href: '/#features',
+      href: '/features/share-export',
       bg: 'rgba(255, 0, 0, 0.1)',
       hoverBg: 'rgba(255, 0, 0, 0.4)',
       badgeBg: 'rgb(255, 128, 128)',
@@ -199,7 +199,7 @@ export function Navbar({
       name: 'Web capture',
       title: 'Universal Helper',
       description: 'Works across Canvas, Blackboard, WebAssign, and desktop apps.',
-      href: '/#features',
+      href: '/features/universal-helper',
       bg: 'rgba(255, 255, 255, 0.1)',
       hoverBg: 'rgba(255, 255, 255, 0.4)',
       badgeBg: 'rgb(255, 255, 255)',
@@ -259,8 +259,8 @@ export function Navbar({
                     transform: `translateX(${highlight.left}px)`,
                   }}
                 />
-                <a href="/#undetectability" className="shotbase-nav-link" onMouseEnter={highlightNavItem} onClick={handleLinkClick}>
-                  Undetectability
+                <a href="/features/focus-mode" className="shotbase-nav-link" onMouseEnter={highlightNavItem} onClick={handleLinkClick}>
+                  Focus Mode
                 </a>
                 <button
                   ref={featuresTriggerRef}
@@ -434,8 +434,8 @@ export function Navbar({
           {mobileMenuOpen && (
             <div className="shotbase-mobile-drawer">
               <div className="shotbase-mobile-links">
-                <a href="/#undetectability" className="shotbase-mobile-link" onClick={handleLinkClick}>
-                  Undetectability
+                <a href="/features/focus-mode" className="shotbase-mobile-link" onClick={handleLinkClick}>
+                  Focus Mode
                 </a>
                 <div className="shotbase-mobile-section-label">Features</div>
                 {features.map((f) => (

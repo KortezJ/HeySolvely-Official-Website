@@ -62,10 +62,10 @@ export function PricingContent({ accessToken, onSignIn }: { accessToken?: string
   return (
     <main id="pricing" className="hero-section pricing-hero">
       <div className="hero-content">
-        <h1 className="hero-title" aria-label="Choose a Solvely AI Homework Help Plan">
-          <span className="hero-title-word" aria-hidden="true">Choose a </span>
+        <h1 className="hero-title" aria-label="Choose your Solvely plan">
+          <span className="hero-title-word" aria-hidden="true">Choose your </span>
           <BrushRevealWord word="Solvely" offset={0} />
-          <span className="hero-title-word" aria-hidden="true"> AI Homework Help Plan</span>
+          <span className="hero-title-word" aria-hidden="true"> plan</span>
         </h1>
         <p className="hero-subtitle">Get quick homework help, step-by-step explanations, and real-time lecture support for math, science, coding, and more—so you can understand the work, not just finish it.</p>
         <fieldset className="pricing-billing-toggle pricing-billing-toggle--hero" aria-label="Billing period">

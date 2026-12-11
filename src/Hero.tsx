@@ -332,7 +332,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <p className="hero-subtitle">
             <span>Solvely gives real-time answers,</span>{' '}
             <span>step-by-step solutions,</span>{' '}
-            <span>and exam-ready explanations—all while staying invisible and undetectable.</span>
+            <span>and exam-ready explanations—all while staying private and distraction-free.</span>
           </p>
 
           <div className="hero-actions">
@@ -479,11 +479,12 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             <div className="how-step-item" data-scroll-reveal="">
               <div className="how-step-box">
               </div>
-              <div className="how-step-meta" id="undetectability">
-                <h3 className="how-step-title">Completely undetectable</h3>
+              <div className="how-step-meta" id="focus-mode">
+                <h3 className="how-step-title">Focus Mode</h3>
                 <p className="how-step-desc">
-                  Solvely stays quiet and out of the way in the background, keeping your workflow private while you focus on learning and getting things done.
+                  Solvely stays quiet and out of the way on your screen, keeping your workflow private while you focus on learning and getting things done.
                 </p>
+                <a className="how-step-link" href="/features/focus-mode">Learn how Focus Mode works</a>
               </div>
             </div>
           </div>

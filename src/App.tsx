@@ -3,10 +3,11 @@ import { Hero } from './Hero'
 import { DesktopAuthPage } from './DesktopAuthPage'
 import { OnboardingPage } from './OnboardingPage'
 import { ComparisonIndexPage, ComparisonPage } from './components/ComparisonPage'
+import { FeatureDetailPage, getFeaturePage } from './components/FeatureDetailPage'
 import { getComparison } from './lib/comparisons'
 import { applySeoMetadata, SITE_URL, type SeoConfig } from './lib/seo'
 
-const pricingDescription = 'Choose a Solvely plan for quick homework help, math and science answers, step-by-step explanations, and real-time lecture transcription.'
+const pricingDescription = 'Choose your Solvely plan for quick homework help, math and science answers, step-by-step explanations, and real-time lecture transcription.'
 const comparisonIndexDescription = 'Compare HeySolvely with leading homework helpers and study apps for screen-aware help, step-by-step explanations, lecture support, and study workflows.'
 
 const seoByPath: Record<string, SeoConfig> = {
@@ -44,7 +45,7 @@ const seoByPath: Record<string, SeoConfig> = {
     },
   },
   '/pricing': {
-    title: 'Solvely Pricing | AI Homework Help & Study Plans',
+    title: 'Solvely Pricing | Choose Your Plan',
     description: pricingDescription,
     path: '/pricing',
     structuredData: {
@@ -118,6 +119,27 @@ function getSeoConfig(path: string): SeoConfig {
     }
   }
 
+  const feature = path.startsWith('/features/')
+    ? getFeaturePage(path.slice('/features/'.length))
+    : undefined
+  if (feature) {
+    return {
+      title: feature.seoTitle,
+      description: feature.seoDescription,
+      path,
+      structuredData: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        '@id': `${SITE_URL}${path}#webpage`,
+        name: feature.seoTitle,
+        url: `${SITE_URL}${path}`,
+        description: feature.seoDescription,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        about: { '@id': `${SITE_URL}/#software` },
+      },
+    }
+  }
+
   return seoByPath['/']
 }
 
@@ -137,6 +159,10 @@ function App() {
   else if (path.startsWith('/compare/')) {
     const comparison = getComparison(path.slice('/compare/'.length))
     page = comparison ? <ComparisonPage comparison={comparison} /> : <ComparisonIndexPage />
+  }
+  else if (path.startsWith('/features/')) {
+    const feature = getFeaturePage(path.slice('/features/'.length))
+    page = feature ? <FeatureDetailPage feature={feature} /> : <Hero />
   }
   else if (window.location.pathname === '/desktop-auth') page = <DesktopAuthPage />
   else if (['/onboarding', '/onboarding/'].includes(window.location.pathname)) page = <OnboardingPage />
