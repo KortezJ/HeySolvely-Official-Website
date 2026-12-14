@@ -3,7 +3,7 @@ const monthlyPrice = 1999
 export const billingPlans = {
   monthly: {
     name: 'Monthly', price: monthlyPrice, months: 1, interval: 'month', intervalCount: 1,
-    period: 'per month', description: 'Flexible AI homework help for daily questions, math practice, and focused study sessions.',
+    period: 'per month', description: 'Flexible homework and on-screen help for focused study sessions.',
   },
   quarterly: {
     name: '3-Month', price: 4999, months: 3, interval: 'month', intervalCount: 3,

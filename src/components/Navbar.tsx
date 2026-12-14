@@ -119,7 +119,7 @@ export function Navbar({
     {
       name: 'Capture',
       title: 'Instant Capture',
-      description: 'Screenshots and exam captures, solved in real-time.',
+      description: 'Capture homework questions or screen content for step-by-step guidance.',
       href: '/features/instant-capture',
       bg: 'rgba(0, 162, 255, 0.1)',
       hoverBg: 'rgba(0, 162, 255, 0.4)',
@@ -168,7 +168,7 @@ export function Navbar({
     {
       name: 'Local AI',
       title: 'Focus Mode',
-      description: 'A private, low-distraction overlay that stays out of your way.',
+      description: 'A low-distraction overlay that stays out of your way.',
       href: '/features/focus-mode',
       bg: 'rgb(40, 40, 65)',
       hoverBg: 'rgb(62, 62, 128)',

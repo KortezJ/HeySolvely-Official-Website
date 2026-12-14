@@ -8,23 +8,14 @@ import { isSupabaseConfigured, supabase } from './lib/supabase'
 type HandoffState = 'ready' | 'returning' | 'closed' | 'error'
 type SessionCheckState = 'checking' | 'ready'
 
-function makeDesktopHandoffUrl(session: Session, protocol: 'heysolvely' | 'heysolvely-dev') {
-  const params = new URLSearchParams({
-    access_token: session.access_token,
-    refresh_token: session.refresh_token,
-    token_type: session.token_type || 'bearer',
-    user_id: session.user.id,
-    ...(session.user.email ? { email: session.user.email } : {}),
-    ...(Number.isFinite(session.expires_in) ? { expires_in: String(session.expires_in) } : {}),
-    ...(Number.isFinite(session.expires_at) ? { expires_at: String(session.expires_at) } : {}),
-  })
-
-  return `${protocol}://auth#${params.toString()}`
+function makeDesktopHandoffUrl(code: string, protocol: 'heysolvely' | 'heysolvely-dev') {
+  return `${protocol}://auth#${new URLSearchParams({ code }).toString()}`
 }
 
 export function DesktopAuthPage() {
   const [searchParams] = useSearchParams()
   const requestedProtocol = searchParams.get('protocol')
+  const requestedCodeChallenge = searchParams.get('code_challenge') || ''
   const requestedView: AuthMode = searchParams.get('view') === 'sign-up' ? 'sign-up' : 'sign-in'
   const [modalOpen, setModalOpen] = useState(true)
   const [authMode, setAuthMode] = useState<AuthMode>(requestedView)
@@ -46,19 +37,43 @@ export function DesktopAuthPage() {
           ? 'heysolvely'
           : 'heysolvely-dev'
 
-    const handoffSession = (session: Session | null) => {
+    const handoffSession = async (session: Session | null) => {
       if (!mounted || handedOff.current || !session?.access_token || !session.refresh_token) return
 
       handedOff.current = true
       setSession(session)
       setModalOpen(false)
-      setState('returning')
-
-      const handoffUrl = makeDesktopHandoffUrl(session, protocol)
-      setHandoffUrl(handoffUrl)
-      handoffTimer.current = window.setTimeout(() => {
-        if (mounted) window.location.assign(handoffUrl)
-      }, 120)
+      if (!/^[A-Za-z0-9_-]{43}$/.test(requestedCodeChallenge)) {
+        handedOff.current = false
+        setSessionCheckState('ready')
+        setState('error')
+        setError('Open sign-in from the HeySolvely desktop app to finish secure account linking.')
+        return
+      }
+      try {
+        const { data, error: handoffError } = await supabase!.functions.invoke('desktop-auth-handoff', {
+          body: {
+            action: 'create',
+            codeChallenge: requestedCodeChallenge,
+            refreshToken: session.refresh_token,
+          },
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        })
+        if (handoffError || typeof data?.code !== 'string') throw handoffError || new Error('Handoff code unavailable')
+        if (!mounted) return
+        const handoffUrl = makeDesktopHandoffUrl(data.code, protocol)
+        setState('returning')
+        setHandoffUrl(handoffUrl)
+        handoffTimer.current = window.setTimeout(() => {
+          if (mounted) window.location.assign(handoffUrl)
+        }, 120)
+      } catch {
+        if (!mounted) return
+        handedOff.current = false
+        setSessionCheckState('ready')
+        setState('error')
+        setError('Secure desktop sign-in could not be completed. Close this page and try again from the desktop app.')
+      }
     }
 
     if (!isSupabaseConfigured || !supabase) {
@@ -103,7 +118,7 @@ export function DesktopAuthPage() {
       }
       subscription.unsubscribe()
     }
-  }, [requestedProtocol])
+  }, [requestedProtocol, requestedCodeChallenge])
 
   const handleClose = () => {
     setModalOpen(false)

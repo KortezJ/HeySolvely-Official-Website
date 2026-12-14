@@ -13,7 +13,7 @@ import { supabase } from './lib/supabase'
 import { DESKTOP_DOWNLOAD_URL, MAC_DOWNLOAD_URL } from './lib/desktopDownload'
 import { getOnboardingProfile } from './lib/onboarding'
 
-const heroTitle = '#1 Invisible AI Tutor That Sees, Solves, and Explains'
+const heroTitle = 'AI Tutor for Homework Help and On-Screen Guidance'
 const heroTitleParts = [...heroTitle.matchAll(/\S+|\s+/g)]
 
 export function Hero({ showPricing = false }: { showPricing?: boolean }) {
@@ -29,7 +29,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
   const [onboardingPreview, setOnboardingPreview] = useState(localOnboardingPreview)
   const landingPageRef = useRef<HTMLDivElement>(null)
 
-  const cycleWords = ['study smarter', 'solve homework', 'prepare for exams', 'learn faster']
+  const cycleWords = ['study smarter', 'understand homework', 'review class notes', 'work through code']
   const [wordIndex, setWordIndex] = useState(0)
   const [isFading, setIsFading] = useState(false)
 
@@ -259,7 +259,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
     },
     {
       question: "Can Solvely help across different subjects and complex problems?",
-      answer: "Yes, Solvely is engineered for universal problem-solving—covering mathematics, sciences, coding, humanities, and general knowledge with equal precision."
+      answer: "Use it for homework, class notes, research, coding, and other material on your screen. Solvely can explain, summarize, or help you work through what you capture, but you should check important answers."
     },
     {
       question: "Is there a free trial or demo available?",
@@ -267,7 +267,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
     },
     {
       question: "What security and data privacy standards are supported?",
-      answer: "Your study materials, questions, and personal data remain strictly private and encrypted with enterprise-grade protection standards."
+      answer: "When you ask for help, the screen content you submit is sent to our AI processing provider. HeySolvely records usage counts and outcomes for quotas and support; it does not save your submitted screenshots, prompts, or generated answers in its usage history. Avoid capturing sensitive personal information."
     }
   ]
   return (
@@ -310,7 +310,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <h1 className="hero-title" aria-label={heroTitle}>
             {heroTitleParts.map(({ 0: part, index: offset = 0 }) => {
               if (part === ' ') return part
-              if (part === 'Invisible') return <BrushRevealWord key={offset} word={part} offset={offset} />
+              if (part === 'Homework' || part === 'Guidance') return <BrushRevealWord key={offset} word={part} offset={offset} />
               return (
                 <span className="hero-title-word" aria-hidden="true" key={offset}>
                   {Array.from(part, (character, index) => (
@@ -330,9 +330,9 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <hr className="hero-divider" />
 
           <p className="hero-subtitle">
-            <span>Solvely gives real-time answers,</span>{' '}
-            <span>step-by-step solutions,</span>{' '}
-            <span>and exam-ready explanations—all while staying private and distraction-free.</span>
+            <span>Get homework help and clear explanations,</span>{' '}
+            <span>then use the same overlay with notes, code,</span>{' '}
+            <span>and other material on your screen.</span>
           </p>
 
           <div className="hero-actions">
@@ -721,12 +721,11 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
               </div>
 
               <div className="cluely-col">
-                <h4 className="cluely-col-heading">Community</h4>
+                <h4 className="cluely-col-heading">Support</h4>
                 <ul className="cluely-link-list">
-                  <li><a href="#" className="cluely-link">Discord</a></li>
-                  <li><a href="#" className="cluely-link">Twitter / X</a></li>
-                  <li><a href="#" className="cluely-link">GitHub</a></li>
-                  <li><a href="#" className="cluely-link">Feedback</a></li>
+                  <li><a href="/refund-request" className="cluely-link">Request a refund review</a></li>
+                  <li><a href="mailto:support@heysolvely.com" className="cluely-link">Email support</a></li>
+                  <li><a href="/pricing" className="cluely-link">Plans and billing</a></li>
                 </ul>
               </div>
 

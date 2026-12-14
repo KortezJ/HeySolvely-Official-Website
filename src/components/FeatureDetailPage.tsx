@@ -82,11 +82,11 @@ export const featurePages: FeaturePageContent[] = [
   {
     slug: 'focus-mode',
     eyebrow: 'Focus Mode',
-    title: 'A private overlay that stays out of your way.',
+    title: 'A focused overlay that stays out of your way.',
     description: 'Focus Mode keeps Solvely available on-screen without taking over your workflow. Open it when you need clarity, move it aside, or close it when you want a clean canvas.',
     detailHeading: 'Designed for focus, privacy, and control.',
     detail: 'We call this Focus Mode—not an invisibility promise. It is a low-distraction desktop overlay built to keep your attention on the work in front of you. Use it responsibly and follow the rules for your course, school, or workplace.',
-    highlights: ['Open help when you need it', 'Move or close the overlay in a moment', 'Keep your desktop workflow private and focused'],
+    highlights: ['Open help when you need it', 'Move or close the overlay in a moment', 'Keep your desktop workflow focused'],
     steps: [
       { title: 'Open on demand', description: 'Bring up the assistant only when a question needs another perspective.' },
       { title: 'Ask in context', description: 'Capture the problem you are already viewing and choose an answer, hint, or explanation.' },
@@ -94,7 +94,7 @@ export const featurePages: FeaturePageContent[] = [
     ],
     visualLabel: 'Focus Mode',
     visualValue: 'Overlay ready',
-    visualSecondary: 'Private · low distraction · on demand',
+    visualSecondary: 'Low distraction · on demand',
     seoTitle: 'Solvely Focus Mode | Private On-Screen Study Assistant',
     seoDescription: 'Learn how Solvely Focus Mode keeps an on-screen study assistant private, low-distraction, and available when you need help.',
   },

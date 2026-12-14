@@ -90,6 +90,29 @@ test('desktop access requires an active subscription with a paid invoice', async
   assert.deepEqual(await (await passStatus()).json(), { pass: { tier: 'pro', status: 'active', plan: 'monthly' } })
 })
 
+test('billing portal session is scoped to the signed-in account and returns to pricing', async (t) => {
+  let portalForm = new URLSearchParams()
+  t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : input)
+    switch (url.pathname) {
+      case '/auth/v1/user': return Response.json(user)
+      case '/v1/customers/search': return stripeList([customer])
+      case '/v1/billing_portal/sessions':
+        portalForm = new URLSearchParams(String(init?.body))
+        return Response.json({ url: 'https://billing.stripe.com/p/session/test_fixture' })
+      default: throw new Error(`Unexpected URL ${url.href}`)
+    }
+  })
+  const response = await handleBilling('billing-portal', new Request('http://localhost/api/billing-portal', {
+    method: 'POST',
+    headers,
+  }), env)
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { url: 'https://billing.stripe.com/p/session/test_fixture' })
+  assert.equal(portalForm.get('customer'), customerId)
+  assert.equal(portalForm.get('return_url'), 'https://solvely.example/pricing')
+})
+
 test('checkout requires authentication and the webhook requires a valid signature', async () => {
   const unauthorized = await handleBilling('checkout', new Request('http://localhost/api/checkout', { method: 'POST' }), env)
   assert.equal(unauthorized.status, 401)
@@ -109,7 +132,7 @@ test('checkout requires authentication and the webhook requires a valid signatur
 })
 
 test('a signed renewal webhook reconciles access to the verified Solvely account', async (t) => {
-  t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+  t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, _init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : input)
     switch (url.pathname) {
       case '/v1/subscriptions/sub_fixture':
@@ -138,4 +161,13 @@ test('a signed renewal webhook reconciles access to the verified Solvely account
     body,
   }), env)
   assert.equal(result.status, 204)
+})
+
+test('production never permits checkout with Stripe test credentials', async () => {
+  const response = await handleBilling('checkout', checkoutRequest('annual'), {
+    ...env,
+    VERCEL_ENV: 'production',
+    STRIPE_ALLOW_TEST_MODE_IN_PRODUCTION: 'true',
+  })
+  assert.equal(response.status, 503)
 })

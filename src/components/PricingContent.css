@@ -240,6 +240,24 @@
   font-size: 0.9rem;
 }
 
+.pricing-portal-action {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  margin: 2.5rem auto 0;
+  text-align: center;
+}
+
+.pricing-portal-action h2,
+.pricing-portal-action p {
+  margin: 0;
+}
+
+.pricing-portal-action .pricing-subscribe {
+  margin-top: 0.6rem;
+  min-width: min(100%, 19rem);
+}
+
 @media (max-width: 680px) {
   .pricing-hero .hero-subtitle {
     margin-bottom: 1rem;

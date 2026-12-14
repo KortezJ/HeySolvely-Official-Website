@@ -6,14 +6,16 @@ import { ComparisonIndexPage, ComparisonPage } from './components/ComparisonPage
 import { FeatureDetailPage, getFeaturePage } from './components/FeatureDetailPage'
 import { getComparison } from './lib/comparisons'
 import { applySeoMetadata, SITE_URL, type SeoConfig } from './lib/seo'
+import { RefundRequestPage } from './components/RefundRequestPage'
+import { UsageReviewPage } from './components/UsageReviewPage'
 
-const pricingDescription = 'Choose your Solvely plan for quick homework help, math and science answers, step-by-step explanations, and real-time lecture transcription.'
+const pricingDescription = 'Choose your Solvely plan for homework help, step-by-step explanations, on-screen guidance for notes and code, and real-time lecture transcription.'
 const comparisonIndexDescription = 'Compare HeySolvely with leading homework helpers and study apps for screen-aware help, step-by-step explanations, lecture support, and study workflows.'
 
 const seoByPath: Record<string, SeoConfig> = {
   '/': {
     title: 'Solvely | On-Screen AI Tutor for Homework Help',
-    description: 'Solvely is an invisible on-screen AI tutor for quick homework help, math and science explanations, lecture transcription, and clear step-by-step answers.',
+    description: 'Solvely is an on-screen AI tutor for homework help, step-by-step explanations, guidance with notes and code, and lecture transcription.',
     path: '/',
     structuredData: {
       '@context': 'https://schema.org',
@@ -37,7 +39,7 @@ const seoByPath: Record<string, SeoConfig> = {
           name: 'Solvely',
           applicationCategory: 'EducationalApplication',
           operatingSystem: 'Windows, macOS',
-          description: 'An invisible on-screen AI tutor that provides homework help, step-by-step explanations, and real-time lecture transcription.',
+          description: 'An on-screen AI tutor that helps with homework, explains material on screen, and supports real-time lecture transcription.',
           url: SITE_URL,
           publisher: { '@id': `${SITE_URL}/#organization` },
         },
@@ -69,6 +71,18 @@ const seoByPath: Record<string, SeoConfig> = {
     title: 'Set Up Your Solvely Study Assistant',
     description: 'Personalize your Solvely study assistant experience.',
     path: '/onboarding',
+    robots: 'noindex,nofollow',
+  },
+  '/refund-request': {
+    title: 'Request a Refund Review | HeySolvely',
+    description: 'Send a refund request to HeySolvely support for manual review.',
+    path: '/refund-request',
+    robots: 'noindex,nofollow',
+  },
+  '/support/usage': {
+    title: 'Usage and Refund Review | HeySolvely',
+    description: 'Internal account usage and refund review.',
+    path: '/support/usage',
     robots: 'noindex,nofollow',
   },
   '/blog': {
@@ -155,6 +169,8 @@ function App() {
     && new URLSearchParams(window.location.search).get('test') === '1'
   let page = <Hero />
   if (onboardingPreviewRoute) page = <Hero />
+  else if (path === '/refund-request') page = <RefundRequestPage />
+  else if (path === '/support/usage') page = <UsageReviewPage />
   else if (path === '/compare') page = <ComparisonIndexPage />
   else if (path.startsWith('/compare/')) {
     const comparison = getComparison(path.slice('/compare/'.length))

@@ -79,7 +79,7 @@ export function AuthModal({ mode, onClose, onModeChange, redirectTo, onAuthentic
   const isSignUp = mode === 'sign-up'
   const authRedirectUrl = redirectTo || (
     window.location.pathname === '/desktop-auth'
-      ? `${window.location.origin}/desktop-auth`
+      ? `${window.location.origin}${window.location.pathname}${window.location.search}`
       : `${window.location.origin}/onboarding`
   )
 

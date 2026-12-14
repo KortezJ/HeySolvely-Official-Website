@@ -3,7 +3,7 @@ import Stripe from 'stripe'
 import { billingPlans, type BillingPlanId } from '../src/lib/billingPlans.ts'
 
 type Environment = Record<string, string | undefined>
-type BillingRoute = 'checkout' | 'pass-status' | 'stripe-webhook'
+type BillingRoute = 'checkout' | 'billing-portal' | 'pass-status' | 'stripe-webhook'
 type Pass = { tier: 'pro'; status: 'active'; plan: BillingPlanId } | null
 
 const noStore = { 'Cache-Control': 'no-store' }
@@ -27,10 +27,11 @@ function getBillingContext(env: Environment) {
   const stripeKey = env.STRIPE_SECRET_KEY
   const webhookSecret = env.STRIPE_WEBHOOK_SECRET
   const live = env.STRIPE_BILLING_MODE === 'live'
-  const allowTestModeInProduction = env.STRIPE_ALLOW_TEST_MODE_IN_PRODUCTION === 'true'
   if (!supabaseUrl || !supabaseKey || !stripeKey || !webhookSecret) return null
   if (!new RegExp(`^(rk|sk)_${live ? 'live' : 'test'}_`).test(stripeKey)) return null
-  if (env.VERCEL_ENV === 'production' && !live && !allowTestModeInProduction) return null
+  // Test credentials must never create production checkout sessions, even if
+  // a project environment variable is accidentally set to allow them.
+  if (env.VERCEL_ENV === 'production' && !live) return null
 
   return {
     supabase: createClient(supabaseUrl, supabaseKey, {
@@ -178,6 +179,26 @@ async function startCheckout(request: Request, context: BillingContext, user: Us
   return Response.json({ url: checkout.url }, { headers: noStore })
 }
 
+async function openBillingPortal(context: BillingContext, user: User) {
+  if (!context.appUrl) {
+    return Response.json({ error: 'Billing management is temporarily unavailable.' }, { status: 503, headers: noStore })
+  }
+  const customer = await getCustomer(context, user)
+  if (!customer) {
+    return Response.json({ error: 'No billing account was found. Choose a plan to start a subscription.' }, { status: 404, headers: noStore })
+  }
+
+  const returnUrl = new URL('/pricing', context.appUrl)
+  if (returnUrl.protocol !== 'https:' && (context.live || !['localhost', '127.0.0.1'].includes(returnUrl.hostname))) {
+    throw new Error('Invalid billing portal return URL')
+  }
+  const portal = await context.stripe.billingPortal.sessions.create({
+    customer: customer.id,
+    return_url: returnUrl.href,
+  })
+  return Response.json({ url: portal.url }, { headers: noStore })
+}
+
 async function reconcileSubscription(context: BillingContext, subscriptionId: string, holdForReview: boolean) {
   const subscription = await context.stripe.subscriptions.retrieve(subscriptionId)
   const userId = subscription.metadata.solvely_user_id
@@ -266,6 +287,7 @@ export async function handleBilling(route: BillingRoute, request: Request, env: 
     const user = await getUser(request, context)
     if (!user) return Response.json({ error: 'Sign in to continue.' }, { status: 401, headers })
     if (route === 'checkout') return await startCheckout(request, context, user)
+    if (route === 'billing-portal') return await openBillingPortal(context, user)
 
     const customer = await getCustomer(context, user)
     const pass = customer ? await getPass(context, customer.id, user.id) : null
