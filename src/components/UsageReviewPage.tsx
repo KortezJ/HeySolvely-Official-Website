@@ -7,6 +7,7 @@ type UsageReview = {
   total_attempts: number
   successful_usages: number
   successful_scans: number
+  successful_screen_requests: number
   useful_answers: number
   failed: number
   rejected: number
@@ -29,6 +30,7 @@ type RefundQueueEntry = {
   total_attempts: number
   successful_usages: number
   successful_scans: number
+  successful_screen_requests: number
 }
 
 function displayDate(value: unknown) {
@@ -162,7 +164,7 @@ export function UsageReviewPage() {
                   {refundQueue.map((item) => (
                     <li key={item.id}>
                       <strong>{item.email || 'Email unavailable'} · {item.reason.replaceAll('_', ' ')} · {item.status}</strong>
-                      <div>{displayDate(item.created_at)} · {item.total_attempts} attempts · {item.successful_usages} successful usages · {item.successful_scans} successful scans</div>
+                      <div>{displayDate(item.created_at)} · {item.total_attempts} attempts · {item.successful_usages} successful usages · {item.successful_scans} successful auto-scans · {item.successful_screen_requests} successful screen analyses</div>
                       <div>Account: {item.user_id}</div>
                       <p>{item.details || 'No additional details provided.'}</p>
                       <label className="support-note-label">
@@ -203,7 +205,8 @@ export function UsageReviewPage() {
                     {[
                       ['Total attempts', review.total_attempts],
                       ['Successful usages', review.successful_usages],
-                      ['Successful scans', review.successful_scans],
+                      ['Successful auto-scans', review.successful_scans],
+                      ['Successful screen analyses', review.successful_screen_requests],
                       ['Useful answers', review.useful_answers],
                       ['Failed', review.failed],
                       ['Rejected', review.rejected],
@@ -215,7 +218,7 @@ export function UsageReviewPage() {
                     {review.events.map((item, index) => (
                       <li key={`${String(item.request_id)}-${index}`}>
                         <strong>{String(item.event_type)} · {String(item.status)}</strong>
-                        <div>{displayDate(item.occurred_at)} · {String(item.feature || 'assistant')}</div>
+                        <div>{displayDate(item.occurred_at)} · {String(item.feature || 'assistant')}{(item.metadata as Record<string, unknown> | undefined)?.has_image === true ? ' · screen capture' : ''}</div>
                         <div>Output: {String(item.output_chars ?? 0)} characters · {String(item.duration_ms ?? 0)} ms</div>
                       </li>
                     ))}
