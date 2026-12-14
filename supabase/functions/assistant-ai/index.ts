@@ -9,9 +9,40 @@ const corsHeaders = {
 };
 const maxTextChars = 8_000;
 const maxImageChars = 12_000_000;
+const maxRequestBytes = 13_000_000;
 
 function response(body: Record<string, unknown>, status = 200) {
   return Response.json(body, { status, headers: corsHeaders });
+}
+
+async function readJsonBody(request: Request): Promise<unknown> {
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength && Number(declaredLength) > maxRequestBytes) {
+    throw new Error("request_too_large");
+  }
+  if (!request.body) throw new Error("invalid_request");
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > maxRequestBytes) {
+      await reader.cancel();
+      throw new Error("request_too_large");
+    }
+    chunks.push(value);
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
 function defaultKey(keyName: string): string | null {
@@ -76,12 +107,19 @@ Deno.serve(async (request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   if (!accessToken || !publishableKey || !supabaseUrl) return response({ error: "unauthorized" }, 401);
 
-  let body: Record<string, unknown>;
+  let parsedBody: unknown;
   try {
-    body = await request.json();
-  } catch {
+    parsedBody = await readJsonBody(request);
+  } catch (error) {
+    if (error instanceof Error && error.message === "request_too_large") {
+      return response({ error: "request_too_large" }, 413);
+    }
     return response({ error: "invalid_request" }, 400);
   }
+  if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+    return response({ error: "invalid_request" }, 400);
+  }
+  const body = parsedBody as Record<string, unknown>;
   const requestId = typeof body.requestId === "string" ? body.requestId.trim() : "";
   const text = typeof body.text === "string" ? body.text.trim().slice(0, maxTextChars) : "";
   const system = typeof body.system === "string" ? body.system.trim().slice(0, maxTextChars) : "";
@@ -130,6 +168,7 @@ Deno.serve(async (request) => {
     p_request_id: requestId,
     p_is_paid: isPaid,
     p_auto_scan: autoScan,
+      p_has_image: imagePart !== null,
     p_feature: feature,
     p_model: model,
   });
