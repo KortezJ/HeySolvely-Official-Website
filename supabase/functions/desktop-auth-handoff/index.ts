@@ -36,6 +36,13 @@ async function sha256(value: string) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+async function pkceChallenge(verifier: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  let binary = "";
+  for (const byte of new Uint8Array(digest)) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
   if (request.method !== "POST") return response({ error: "method_not_allowed" }, 405);
@@ -109,7 +116,7 @@ Deno.serve(async (request) => {
       return response({ error: "invalid_handoff" }, 400);
     }
 
-    const [codeHash, verifierHash] = await Promise.all([sha256(code), sha256(verifier)]);
+    const [codeHash, verifierHash] = await Promise.all([sha256(code), pkceChallenge(verifier).then(sha256)]);
     const { data, error } = await admin.rpc("consume_desktop_auth_handoff", {
       p_code_hash: codeHash,
       p_verifier_hash: verifierHash,
