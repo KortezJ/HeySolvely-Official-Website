@@ -14,7 +14,7 @@ import { supabase } from './lib/supabase'
 import { DESKTOP_DOWNLOAD_URL, MAC_DOWNLOAD_URL } from './lib/desktopDownload'
 import { getOnboardingProfile } from './lib/onboarding'
 
-const heroTitle = 'AI Tutor for Homework Help and On-Screen Guidance'
+const heroTitle = '#1 Invisible AI Tutor That Sees, Solves, and Explains'
 const heroTitleParts = [...heroTitle.matchAll(/\S+|\s+/g)]
 
 export function Hero({ showPricing = false }: { showPricing?: boolean }) {
@@ -339,9 +339,9 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <hr className="hero-divider" />
 
           <p className="hero-subtitle">
-            <span>Get homework help and clear explanations,</span>{' '}
-            <span>then use the same overlay with notes, code,</span>{' '}
-            <span>and other material on your screen.</span>
+            <span>Solvely gives real-time answers,</span>{' '}
+            <span>step-by-step solutions,</span>{' '}
+            <span>and exam-ready explanations—all while staying private and distraction-free.</span>
           </p>
 
           <div className="hero-actions">
