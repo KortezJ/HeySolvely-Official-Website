@@ -6,6 +6,7 @@ import { AuthModal, type AuthMode } from './components/AuthModal'
 import { Navbar } from './components/Navbar'
 import { BrushRevealWord } from './components/BrushRevealWord'
 import { HeroOverlayPreview } from './components/HeroOverlayPreview'
+import { ProductVisual } from './components/ProductVisual'
 import { PricingContent } from './components/PricingContent'
 import { DownloadLinkForm } from './components/DownloadLinkForm'
 import { EmbeddedOnboarding } from './components/EmbeddedOnboarding'
@@ -424,18 +425,30 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             </h2>
           </div>
 
-          {/* Original 3-Container Grid with stickitup gray design */}
           <div className="bento-grid">
-            {/* Top Left Container */}
-            <div className="bento-card bento-card-half" data-scroll-reveal="">
+            <div className="bento-card bento-card-half showcase-card" data-scroll-reveal="">
+              <div className="showcase-card-copy">
+                <h3>Capture what’s on screen</h3>
+                <p>Bring a question into focus without rewriting it.</p>
+              </div>
+              <ProductVisual kind="capture" />
             </div>
 
-            {/* Top Right Container */}
-            <div className="bento-card bento-card-half" data-scroll-reveal="">
+            <div className="bento-card bento-card-half showcase-card" data-scroll-reveal="">
+              <div className="showcase-card-copy">
+                <h3>Understand each step</h3>
+                <p>Follow a clear explanation of the reasoning.</p>
+              </div>
+              <ProductVisual kind="explanation" />
             </div>
 
-            {/* Large Bottom Container */}
-            <div className="bento-card bento-card-full" data-scroll-reveal="">
+            <div className="bento-card bento-card-full showcase-card" data-scroll-reveal="">
+              <div className="showcase-card-copy">
+                <h3>Help where you work</h3>
+                <p>Keep the assistant close while your workspace stays in view.</p>
+                <a className="how-step-link" href="/features/focus-mode">Explore Focus Mode</a>
+              </div>
+              <ProductVisual kind="workspace" />
             </div>
           </div>
         </div>
@@ -474,6 +487,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             {/* Step 1 */}
             <div className="how-step-item" data-scroll-reveal="">
               <div className="how-step-box">
+                <ProductVisual kind="transcription" />
               </div>
               <div className="how-step-meta">
                 <h3 className="how-step-title">Transcription Mode</h3>
@@ -486,6 +500,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             {/* Step 2 */}
             <div className="how-step-item" data-scroll-reveal="">
               <div className="how-step-box">
+                <ProductVisual kind="screen" />
               </div>
               <div className="how-step-meta">
                 <h3 className="how-step-title">Live Screen Help</h3>
@@ -498,6 +513,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             {/* Step 3 */}
             <div className="how-step-item" data-scroll-reveal="">
               <div className="how-step-box">
+                <ProductVisual kind="focus" />
               </div>
               <div className="how-step-meta" id="focus-mode">
                 <h3 className="how-step-title">Focus Mode</h3>
