@@ -305,7 +305,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
         />
       ) : showPricing ? <PricingContent accessToken={session?.access_token} onSignIn={() => setAuthMode('sign-in')} /> : <>
       {/* Main Hero Section with Cluely Gradient & Background */}
-      <section className="hero-section">
+      <section className="hero-section landing-hero">
         <div className="hero-content">
           <h1 className="hero-title" aria-label={heroTitle}>
             {heroTitleParts.map(({ 0: part, index: offset = 0 }) => {
