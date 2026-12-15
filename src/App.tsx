@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Hero } from './Hero'
 import { DesktopAuthPage } from './DesktopAuthPage'
+import { LegacyDesktopAuthPage } from './LegacyDesktopAuthPage'
 import { OnboardingPage } from './OnboardingPage'
 import { ComparisonIndexPage, ComparisonPage } from './components/ComparisonPage'
 import { FeatureDetailPage, getFeaturePage } from './components/FeatureDetailPage'
@@ -180,7 +181,10 @@ function App() {
     const feature = getFeaturePage(path.slice('/features/'.length))
     page = feature ? <FeatureDetailPage feature={feature} /> : <Hero />
   }
-  else if (window.location.pathname === '/desktop-auth') page = <DesktopAuthPage />
+  // Retain the existing handoff until the signed desktop update is available.
+  else if (window.location.pathname === '/desktop-auth') page = new URLSearchParams(window.location.search).has('code_challenge')
+    ? <DesktopAuthPage />
+    : <LegacyDesktopAuthPage />
   else if (['/onboarding', '/onboarding/'].includes(window.location.pathname)) page = <OnboardingPage />
   else if (['/pricing', '/pricing/'].includes(window.location.pathname)) page = <Hero showPricing />
   else if (['/blog', '/blog/'].includes(window.location.pathname)) {
