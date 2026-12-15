@@ -1,5 +1,5 @@
 const defaultWindowsReleaseUrl =
-  'https://github.com/KortezJ/HeySolvely-Desktop/releases/latest/download/HeySolvely.exe'
+  'https://github.com/KortezJ/HeySolvely-Desktop/releases/download/latest/HeySolvely.exe'
 
 const noStoreHeaders = {
   'Cache-Control': 'no-store',
@@ -7,7 +7,18 @@ const noStoreHeaders = {
 }
 
 function upstreamUrl() {
-  return process.env.DESKTOP_RELEASE_URL?.trim() || defaultWindowsReleaseUrl
+  const configured = process.env.DESKTOP_RELEASE_URL?.trim()
+  if (!configured) return defaultWindowsReleaseUrl
+
+  try {
+    const url = new URL(configured)
+    if (url.hostname === 'github.com' && url.pathname.includes('/releases/latest/download/')) {
+      url.pathname = url.pathname.replace('/releases/latest/download/', '/releases/download/latest/')
+    }
+    return url.toString()
+  } catch {
+    return configured
+  }
 }
 
 export default {
