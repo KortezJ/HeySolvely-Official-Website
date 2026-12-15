@@ -285,3 +285,14 @@
     gap: 0.55rem;
   }
 }
+.pricing-renewal-note {
+  margin-bottom: 0.65rem;
+  color: #405268;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.pricing-renewal-note a {
+  color: #075c94;
+  text-decoration: underline;
+}

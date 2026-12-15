@@ -30,7 +30,6 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
   const [onboardingPreview, setOnboardingPreview] = useState(localOnboardingPreview)
   const landingPageRef = useRef<HTMLDivElement>(null)
   const demoVideoRef = useRef<HTMLVideoElement>(null)
-
   const replayDemoVideo = () => {
     const video = demoVideoRef.current
     if (!video) return
@@ -291,7 +290,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
         }}
       />
 
-      {import.meta.env.DEV && !showOnboarding && (
+      {import.meta.env.DEV && (
         <button
           className="onboarding-test-button"
           data-testid="test-onboarding-flow"
@@ -306,13 +305,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
         </button>
       )}
 
-      {showOnboarding ? (
-        <EmbeddedOnboarding
-          session={session}
-          previewMode={onboardingPreview}
-          onComplete={finishEmbeddedOnboarding}
-        />
-      ) : showPricing ? <PricingContent accessToken={session?.access_token} onSignIn={() => setAuthMode('sign-in')} /> : <>
+      {showPricing ? <PricingContent accessToken={session?.access_token} onSignIn={() => setAuthMode('sign-in')} /> : <>
       {/* Main Hero Section with Cluely Gradient & Background */}
       <section className="hero-section landing-hero">
         <div className="hero-content">
@@ -336,20 +329,19 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             })}
           </h1>
 
-          <hr className="hero-divider" />
+          <hr className="hero-divider" aria-hidden="true" />
 
           <p className="hero-subtitle">
             <span>Solvely gives real-time answers,</span>{' '}
             <span>step-by-step solutions,</span>{' '}
-            <span>and exam-ready explanations—all while staying private and distraction-free.</span>
+            <span>and clear explanations for homework and exam prep—all while staying private and distraction-free.</span>
           </p>
 
           <div className="hero-actions">
             <a
               href={DESKTOP_DOWNLOAD_URL}
+              download="HeySolvely.exe"
               className="download-link hero-desktop-download-link"
-              target="_blank"
-              rel="noreferrer"
               aria-label="Download HeySolvely for Windows"
             >
               <Microsoft aria-hidden="true" />
@@ -516,11 +508,11 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
                 <ProductVisual kind="focus" />
               </div>
               <div className="how-step-meta" id="focus-mode">
-                <h3 className="how-step-title">Focus Mode</h3>
+                <h3 className="how-step-title">Undetectability</h3>
                 <p className="how-step-desc">
                   Solvely stays quiet and out of the way on your screen, keeping your workflow private while you focus on learning and getting things done.
                 </p>
-                <a className="how-step-link" href="/features/focus-mode">Learn how Focus Mode works</a>
+                <a className="how-step-link" href="/features/focus-mode">Learn about Undetectability</a>
               </div>
             </div>
           </div>
@@ -768,9 +760,10 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
               <div className="cluely-col">
                 <h4 className="cluely-col-heading">Legal</h4>
                 <ul className="cluely-link-list">
-                  <li><a href="#" className="cluely-link">Privacy Policy</a></li>
-                  <li><a href="#" className="cluely-link">Terms of Service</a></li>
-                  <li><a href="#" className="cluely-link">Security</a></li>
+                  <li><a href="/privacy" className="cluely-link">Privacy Policy</a></li>
+                  <li><a href="/terms" className="cluely-link">Terms of Service</a></li>
+                  <li><a href="/billing-policy" className="cluely-link">Billing &amp; Refunds</a></li>
+                  <li><a href="/security" className="cluely-link">Security</a></li>
                 </ul>
               </div>
             </div>
@@ -822,7 +815,15 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
         </div>
       </footer>
 
-      {authMode && (
+      {showOnboarding && (
+        <EmbeddedOnboarding
+          session={session}
+          previewMode={onboardingPreview}
+          onComplete={finishEmbeddedOnboarding}
+        />
+      )}
+
+      {authMode && !showOnboarding && (
         <AuthModal
           mode={authMode}
           redirectTo={`${window.location.origin}${showPricing ? '/pricing' : '/'}`}

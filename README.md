@@ -1,6 +1,6 @@
 # HeySolvely Website
 
-The public HeySolvely website and desktop authentication handoff page. The Windows desktop app and overlay live in the sibling `Test-Saas` project.
+The public HeySolvely website and desktop authentication handoff page. The Windows desktop app and overlay live in the sibling desktop project.
 
 ## Local development
 
@@ -36,4 +36,8 @@ npm run build
 
 The Vercel project is linked to this GitHub repository. Pushes to the production branch, `main`, deploy to `www.heysolvely.com` automatically. The Deployments page shows the commit and status for each release. [Vercel deployments](https://vercel.com/hey-solvely/heysolvely/deployments)
 
-The Windows download CTA uses the stable latest-release asset from the Test-Saas repository, so desktop overlay updates do not require website edits.
+- `VERCEL_ORG_ID` repository variable
+- `VERCEL_PROJECT_ID` repository variable
+- `VERCEL_TOKEN` repository secret
+
+After those are set, website changes deploy without editing Vercel manually. The Windows download CTA uses the site's same-domain download proxy, which streams the stable latest-release asset without sending visitors through GitHub. Desktop overlay updates do not require website edits.

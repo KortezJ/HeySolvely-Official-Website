@@ -153,6 +153,7 @@ export function PricingContent({ accessToken, onSignIn }: { accessToken?: string
               </div>
 
               <div className="pricing-option-action">
+                <p className="pricing-renewal-note">Renews at {formatPrice(plan.price)} {plan.period} unless canceled. <a href="/billing-policy">Billing &amp; refunds</a></p>
                 <button
                   className="download-link pricing-subscribe"
                   type="button"

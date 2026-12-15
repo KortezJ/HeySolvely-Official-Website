@@ -92,7 +92,7 @@ export const featurePages: FeaturePageContent[] = [
       { title: 'Ask in context', description: 'Capture the problem you are already viewing and choose an answer, hint, or explanation.' },
       { title: 'Return to the work', description: 'Dismiss or move the overlay so your main workspace stays clear.' },
     ],
-    visualLabel: 'Focus Mode',
+    visualLabel: 'Undetectability',
     visualValue: 'Overlay ready',
     visualSecondary: 'Low distraction · on demand',
     seoTitle: 'Solvely Focus Mode | Private On-Screen Study Assistant',
@@ -144,23 +144,11 @@ export function getFeaturePage(slug: string) {
 
 function FeatureVisual({ feature }: { feature: FeaturePageContent }) {
   return (
-    <div className={`feature-detail-visual feature-detail-visual--${feature.slug}`} role="img" aria-label={`${feature.visualLabel}: ${feature.visualValue}`}>
-      <div className="feature-visual-glow" aria-hidden="true" />
-      <div className="feature-visual-window">
-        <div className="feature-visual-window-bar">
-          <span className="feature-visual-brand">Solvely</span>
-          <span className="feature-visual-status"><i aria-hidden="true" /> Ready</span>
-        </div>
-        <div className="feature-visual-window-body">
-          <span className="feature-visual-label">{feature.visualLabel}</span>
-          <strong>{feature.visualValue}</strong>
-          <span className="feature-visual-secondary">{feature.visualSecondary}</span>
-          <div className="feature-visual-progress" aria-hidden="true"><span /></div>
-        </div>
-      </div>
-      <span className="feature-visual-chip feature-visual-chip--one">On-screen help</span>
-      <span className="feature-visual-chip feature-visual-chip--two">Step-by-step</span>
-    </div>
+    <figure className="feature-detail-visual">
+      <figcaption>{feature.visualLabel}</figcaption>
+      <strong>{feature.visualValue}</strong>
+      <span>{feature.visualSecondary}</span>
+    </figure>
   )
 }
 
@@ -192,7 +180,7 @@ export function FeatureDetailPage({ feature }: { feature: FeaturePageContent }) 
   }
 
   return (
-    <div className="feature-detail-page">
+    <div className="search-landing feature-detail-page">
       <Navbar
         session={session}
         onSignOut={() => void signOut()}
@@ -200,22 +188,23 @@ export function FeatureDetailPage({ feature }: { feature: FeaturePageContent }) 
       />
 
       <main>
-        <section className="feature-detail-hero">
-          <div className="feature-detail-hero-copy">
-            <p className="feature-detail-eyebrow">{feature.eyebrow}</p>
-            <h1>{feature.title}</h1>
-            <p className="feature-detail-lede">{feature.description}</p>
-            <div className="feature-detail-actions">
-              <a className="feature-detail-primary-action" href="/">Explore Solvely</a>
-              <a className="feature-detail-secondary-action" href="/pricing">See pricing</a>
+        <section className="search-landing-hero">
+          <div className="search-landing-width feature-detail-hero">
+            <div className="feature-detail-hero-copy">
+              <p className="feature-detail-eyebrow">{feature.eyebrow}</p>
+              <h1 className="search-landing-title">{feature.title}</h1>
+              <p className="feature-detail-lede">{feature.description}</p>
+              <div className="feature-detail-actions">
+                <a className="search-landing-action" href="/#homework-demo">Watch the demo <span aria-hidden="true">↗</span></a>
+                <a className="search-landing-action search-landing-action--secondary" href="/pricing">See pricing</a>
+              </div>
             </div>
+            <FeatureVisual feature={feature} />
           </div>
-          <FeatureVisual feature={feature} />
         </section>
 
         <section className="feature-detail-section feature-detail-intro">
           <div className="feature-detail-section-heading">
-            <p className="feature-detail-eyebrow">Built around the moment you need it</p>
             <h2>{feature.detailHeading}</h2>
           </div>
           <div className="feature-detail-intro-copy">
@@ -228,35 +217,32 @@ export function FeatureDetailPage({ feature }: { feature: FeaturePageContent }) 
 
         <section className="feature-detail-section feature-detail-steps-section">
           <div className="feature-detail-section-heading feature-detail-section-heading--centered">
-            <p className="feature-detail-eyebrow">A simple loop</p>
             <h2>From question to next step.</h2>
           </div>
-          <div className="feature-detail-steps">
-            {feature.steps.map((step, index) => (
-              <article className="feature-detail-step" key={step.title}>
-                <span className="feature-detail-step-number">0{index + 1}</span>
+          <ol className="feature-detail-steps">
+            {feature.steps.map((step) => (
+              <li className="feature-detail-step" key={step.title}>
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>
-              </article>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
         <section className="feature-detail-cta-section">
           <div className="feature-detail-cta">
-            <p className="feature-detail-eyebrow">Ready when you are</p>
             <h2>Keep your study flow moving.</h2>
             <p>Try Solvely on your next question and see how an on-screen explanation fits into the way you already work.</p>
-            <a className="feature-detail-primary-action" href="/pricing">Choose a plan</a>
+            <a className="search-landing-action" href="/pricing">Choose a plan</a>
           </div>
         </section>
       </main>
 
-      <footer className="feature-detail-footer">
+      <footer className="search-landing-width search-landing-footer">
         <a href="/" className="feature-detail-footer-brand">HeySolvely</a>
         <nav aria-label="Feature page footer navigation">
           <a href="/features/instant-capture">Features</a>
-          <a href="/features/focus-mode">Focus Mode</a>
+          <a href="/features/focus-mode">Undetectability</a>
           <a href="/pricing">Pricing</a>
           <a href="/compare">Compare tools</a>
         </nav>

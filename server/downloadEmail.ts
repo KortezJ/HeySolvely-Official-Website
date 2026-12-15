@@ -1,7 +1,6 @@
 type Environment = Record<string, string | undefined>
 
-const defaultWindowsDownloadUrl =
-  'https://github.com/KortezJ/Test-Saas/releases/latest/download/HeySolvely.exe'
+const defaultWindowsDownloadPath = '/api/download-windows'
 
 const noStore = {
   'Cache-Control': 'no-store',
@@ -66,9 +65,12 @@ function allowAttempt(key: string) {
   return true
 }
 
-function downloadUrlFor(device: 'windows' | 'mac', env: Environment) {
+function downloadUrlFor(device: 'windows' | 'mac', env: Environment, request: Request) {
   if (device === 'mac') return env.MAC_DOWNLOAD_URL || env.VITE_MAC_DOWNLOAD_URL || ''
-  return env.DESKTOP_DOWNLOAD_URL || env.VITE_DESKTOP_DOWNLOAD_URL || defaultWindowsDownloadUrl
+
+  const configuredSiteUrl = env.APP_BASE_URL?.trim().replace(/\/+$/, '')
+  const siteUrl = configuredSiteUrl || new URL(request.url).origin
+  return `${siteUrl}${defaultWindowsDownloadPath}`
 }
 
 export async function handleDownloadEmail(request: Request, env: Environment = process.env) {
@@ -95,7 +97,7 @@ export async function handleDownloadEmail(request: Request, env: Environment = p
   const device = body.device === 'mac' ? 'mac' : 'windows'
   if (!isValidEmail(email)) return json({ error: 'Enter a valid email address.' }, 400, request)
 
-  const downloadUrl = downloadUrlFor(device, env)
+  const downloadUrl = downloadUrlFor(device, env, request)
   if (!downloadUrl) return json({ error: 'Mac downloads are not available yet.' }, 400, request)
 
   const rateLimitKey = `${clientAddress(request)}:${email}`

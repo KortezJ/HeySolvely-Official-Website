@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { RewardWave } from './RewardWave'
 import {
@@ -45,6 +45,7 @@ interface EmbeddedOnboardingProps {
 }
 
 export function EmbeddedOnboarding({ session, previewMode = false, onComplete }: EmbeddedOnboardingProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const [flowState, setFlowState] = useState<FlowState>('questions')
   const [step, setStep] = useState<OnboardingStep>(0)
   const [answers, setAnswers] = useState<OnboardingAnswers>(blankAnswers)
@@ -56,6 +57,12 @@ export function EmbeddedOnboarding({ session, previewMode = false, onComplete }:
   const otherOption = question.options.find((option) => option.toLowerCase().startsWith('other'))
   const isOtherSelection = selectedOption === otherOption
   const selectedAnswer = isOtherSelection ? otherAnswers[question.key]?.trim() || '' : answers[question.key]
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    dialog?.showModal()
+    return () => dialog?.close()
+  }, [])
 
   function updateAnswer(value: string) {
     const isOther = value.toLowerCase().startsWith('other')
@@ -113,9 +120,17 @@ export function EmbeddedOnboarding({ session, previewMode = false, onComplete }:
     setFlowState('reward')
   }
 
-  if (flowState === 'reward') {
-    return (
-      <section className="embedded-onboarding-shell" aria-live="polite">
+  return (
+    <dialog
+      ref={dialogRef}
+      className="embedded-onboarding-shell"
+      aria-label="Solvely onboarding"
+      onCancel={(event) => {
+        event.preventDefault()
+        if (previewMode) onComplete()
+      }}
+    >
+      {flowState === 'reward' ? (
         <RewardWave>
           <div className="auth-modal onboarding-card onboarding-reward-card">
             <div className="auth-modal-content">
@@ -132,69 +147,65 @@ export function EmbeddedOnboarding({ session, previewMode = false, onComplete }:
             </div>
           </div>
         </RewardWave>
-      </section>
-    )
-  }
-
-  return (
-    <section className="embedded-onboarding-shell" aria-live="polite">
-      <div className="auth-modal onboarding-card onboarding-question-card">
-        <div className="auth-modal-content">
-          <div className="onboarding-progress" aria-label={`Question ${step + 1} of ${onboardingQuestions.length}`}>
-            <span>Question {step + 1} of {onboardingQuestions.length}</span>
-            <div className="onboarding-progress-track" aria-hidden="true">
-              <span style={{ width: `${((step + 1) / onboardingQuestions.length) * 100}%` }} />
-            </div>
-          </div>
-
-          {previewMode && <p className="onboarding-preview-note">Preview mode — answers will not be saved.</p>}
-
-          <form className="onboarding-form" onSubmit={(event) => void handleAdvance(event)}>
-            <fieldset>
-              <legend>{question.title}</legend>
-              <p className="onboarding-question-description">{question.description}</p>
-              <div className="onboarding-options">
-                {question.options.map((option) => (
-                  <button
-                    className="onboarding-option"
-                    type="button"
-                    key={option}
-                    aria-pressed={selectedOption === option}
-                    onClick={() => updateAnswer(option)}
-                  >
-                    <span>{option}</span>
-                  </button>
-                ))}
+      ) : (
+        <div className="auth-modal onboarding-card onboarding-question-card">
+          <div className="auth-modal-content">
+            <div className="onboarding-progress" aria-label={`Question ${step + 1} of ${onboardingQuestions.length}`}>
+              <span>Question {step + 1} of {onboardingQuestions.length}</span>
+              <div className="onboarding-progress-track" aria-hidden="true">
+                <span style={{ width: `${((step + 1) / onboardingQuestions.length) * 100}%` }} />
               </div>
-              {isOtherSelection && (
-                <label className="onboarding-other-field">
-                  <span>{question.key === 'educationLevel' ? 'Tell us more about your education' : 'Tell us where you found us'}</span>
-                  <input
-                    type="text"
-                    value={otherAnswers[question.key] || ''}
-                    placeholder={question.key === 'educationLevel' ? 'e.g. trade school or adult learner' : 'e.g. Reddit or another website'}
-                    onChange={(event) => updateOtherAnswer(event.target.value)}
-                    required
-                  />
-                </label>
-              )}
-            </fieldset>
-
-            {errorMessage && <p className="auth-message auth-error" role="alert">{errorMessage}</p>}
-
-            <div className="onboarding-actions">
-              {step > 0 && (
-                <button className="download-link onboarding-back-button" type="button" onClick={goBack} disabled={flowState === 'saving'}>
-                  Back
-                </button>
-              )}
-              <button className="download-link download-link-mac auth-submit onboarding-next-button" type="submit" disabled={!selectedAnswer || flowState === 'saving'}>
-                {flowState === 'saving' ? 'Saving…' : step === onboardingQuestions.length - 1 ? 'Finish setup' : 'Continue'}
-              </button>
             </div>
-          </form>
+
+            {previewMode && <p className="onboarding-preview-note">Preview mode — answers will not be saved.</p>}
+
+            <form className="onboarding-form" onSubmit={(event) => void handleAdvance(event)}>
+              <fieldset>
+                <legend>{question.title}</legend>
+                <p className="onboarding-question-description">{question.description}</p>
+                <div className="onboarding-options">
+                  {question.options.map((option) => (
+                    <button
+                      className="onboarding-option"
+                      type="button"
+                      key={option}
+                      aria-pressed={selectedOption === option}
+                      onClick={() => updateAnswer(option)}
+                    >
+                      <span>{option}</span>
+                    </button>
+                  ))}
+                </div>
+                {isOtherSelection && (
+                  <label className="onboarding-other-field">
+                    <span>{question.key === 'educationLevel' ? 'Tell us more about your education' : 'Tell us where you found us'}</span>
+                    <input
+                      type="text"
+                      value={otherAnswers[question.key] || ''}
+                      placeholder={question.key === 'educationLevel' ? 'e.g. trade school or adult learner' : 'e.g. Reddit or another website'}
+                      onChange={(event) => updateOtherAnswer(event.target.value)}
+                      required
+                    />
+                  </label>
+                )}
+              </fieldset>
+
+              {errorMessage && <p className="auth-message auth-error" role="alert">{errorMessage}</p>}
+
+              <div className="onboarding-actions">
+                {step > 0 && (
+                  <button className="download-link onboarding-back-button" type="button" onClick={goBack} disabled={flowState === 'saving'}>
+                    Back
+                  </button>
+                )}
+                <button className="download-link download-link-mac auth-submit onboarding-next-button" type="submit" disabled={!selectedAnswer || flowState === 'saving'}>
+                  {flowState === 'saving' ? 'Saving…' : step === onboardingQuestions.length - 1 ? 'Finish setup' : 'Continue'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
-    </section>
+      )}
+    </dialog>
   )
 }

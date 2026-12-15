@@ -136,7 +136,7 @@ export function Navbar({
     {
       name: 'Editor',
       title: 'Step-by-Step AI',
-      description: 'Detailed mathematical proofs, reasoning, and solutions.',
+      description: 'Get a hint or follow the reasoning behind an answer.',
       href: '/features/step-by-step',
       bg: 'rgba(255, 162, 0, 0.1)',
       hoverBg: 'rgba(255, 162, 0, 0.4)',
@@ -151,7 +151,7 @@ export function Navbar({
     {
       name: 'Dashboard',
       title: 'Study Vault',
-      description: 'Keep every problem, solution, and review set organized.',
+      description: 'Revisit past study sessions and explanations.',
       href: '/features/study-vault',
       bg: 'rgba(0, 255, 72, 0.1)',
       hoverBg: 'rgba(0, 255, 72, 0.3)',
@@ -170,8 +170,8 @@ export function Navbar({
       title: 'Focus Mode',
       description: 'A low-distraction overlay that stays out of your way.',
       href: '/features/focus-mode',
-      bg: 'rgb(40, 40, 65)',
-      hoverBg: 'rgb(62, 62, 128)',
+      bg: 'rgba(114, 84, 218, 0.10)',
+      hoverBg: 'rgba(114, 84, 218, 0.20)',
       badgeBg: 'rgb(168, 140, 255)',
       icon: (
         <svg width="18" height="15" viewBox="0 0 24 24" fill="none" stroke="#101828" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -182,7 +182,7 @@ export function Navbar({
     {
       name: 'Share',
       title: 'Share & Export',
-      description: 'Export solutions to PDF, LaTeX, or share with classmates.',
+      description: 'Copy transcripts to your notes or share them.',
       href: '/features/share-export',
       bg: 'rgba(255, 0, 0, 0.1)',
       hoverBg: 'rgba(255, 0, 0, 0.4)',
@@ -198,7 +198,7 @@ export function Navbar({
     {
       name: 'Web capture',
       title: 'Universal Helper',
-      description: 'Works across Canvas, Blackboard, WebAssign, and desktop apps.',
+      description: 'Get help in your browser, documents, and desktop apps.',
       href: '/features/universal-helper',
       bg: 'rgba(255, 255, 255, 0.1)',
       hoverBg: 'rgba(255, 255, 255, 0.4)',
@@ -260,7 +260,7 @@ export function Navbar({
                   }}
                 />
                 <a href="/features/focus-mode" className="shotbase-nav-link" onMouseEnter={highlightNavItem} onClick={handleLinkClick}>
-                  Focus Mode
+                  Undetectability
                 </a>
                 <button
                   ref={featuresTriggerRef}
@@ -435,7 +435,7 @@ export function Navbar({
             <div className="shotbase-mobile-drawer">
               <div className="shotbase-mobile-links">
                 <a href="/features/focus-mode" className="shotbase-mobile-link" onClick={handleLinkClick}>
-                  Focus Mode
+                  Undetectability
                 </a>
                 <div className="shotbase-mobile-section-label">Features</div>
                 {features.map((f) => (

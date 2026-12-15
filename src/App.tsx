@@ -5,10 +5,12 @@ import { LegacyDesktopAuthPage } from './LegacyDesktopAuthPage'
 import { OnboardingPage } from './OnboardingPage'
 import { ComparisonIndexPage, ComparisonPage } from './components/ComparisonPage'
 import { FeatureDetailPage, getFeaturePage } from './components/FeatureDetailPage'
+import { LegalPage, getLegalPage } from './components/LegalPage'
 import { getComparison } from './lib/comparisons'
 import { applySeoMetadata, SITE_URL, type SeoConfig } from './lib/seo'
 import { RefundRequestPage } from './components/RefundRequestPage'
 import { UsageReviewPage } from './components/UsageReviewPage'
+import './components/SearchLanding.css'
 
 const pricingDescription = 'Choose your Solvely plan for homework help, step-by-step explanations, on-screen guidance for notes and code, and real-time lecture transcription.'
 const comparisonIndexDescription = 'Compare HeySolvely with leading homework helpers and study apps for screen-aware help, step-by-step explanations, lecture support, and study workflows.'
@@ -95,6 +97,9 @@ const seoByPath: Record<string, SeoConfig> = {
 }
 
 function getSeoConfig(path: string): SeoConfig {
+  const legal = getLegalPage(path)
+  if (legal) return { title: `${legal.title} | Solvely`, description: legal.summary, path, robots: 'noindex,follow' }
+
   const directConfig = seoByPath[path]
   if (directConfig) return directConfig
 
@@ -160,6 +165,7 @@ function getSeoConfig(path: string): SeoConfig {
 
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const legal = getLegalPage(path)
 
   useEffect(() => {
     applySeoMetadata(getSeoConfig(path))
@@ -172,6 +178,7 @@ function App() {
   if (onboardingPreviewRoute) page = <Hero />
   else if (path === '/refund-request') page = <RefundRequestPage />
   else if (path === '/support/usage') page = <UsageReviewPage />
+  else if (legal) page = <LegalPage policy={legal} />
   else if (path === '/compare') page = <ComparisonIndexPage />
   else if (path.startsWith('/compare/')) {
     const comparison = getComparison(path.slice('/compare/'.length))

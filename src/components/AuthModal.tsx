@@ -298,9 +298,9 @@ export function AuthModal({ mode, onClose, onModeChange, redirectTo, onAuthentic
           {isSignUp && (
             <p className="auth-consent">
               By signing up, you agree to our{' '}
-              <a href="https://www.heysolvely.com/terms" target="_blank" rel="noreferrer">Terms of Service</a>
+              <a href="/terms" target="_blank" rel="noreferrer">Terms of Service</a>
               {' and '}
-              <a href="https://www.heysolvely.com/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.
+              <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.
             </p>
           )}
           <p className="auth-mode-prompt">
