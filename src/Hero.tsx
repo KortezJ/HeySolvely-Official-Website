@@ -28,6 +28,14 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
   const [showOnboarding, setShowOnboarding] = useState(localOnboardingPreview)
   const [onboardingPreview, setOnboardingPreview] = useState(localOnboardingPreview)
   const landingPageRef = useRef<HTMLDivElement>(null)
+  const demoVideoRef = useRef<HTMLVideoElement>(null)
+
+  const replayDemoVideo = () => {
+    const video = demoVideoRef.current
+    if (!video) return
+    video.currentTime = 0
+    void video.play().catch(() => undefined)
+  }
 
   const cycleWords = ['study smarter', 'solve homework', 'prepare for exams', 'learn faster']
   const [wordIndex, setWordIndex] = useState(0)
@@ -381,12 +389,24 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           </div>
         </div>
 
-        <div className="demo-container-wrapper">
-          <div className="demo-frame">
-            <img className="demo-image" src="/hero-demo.avif" alt="" />
-            <HeroOverlayPreview />
+        <section id="homework-demo" className="demo-container-wrapper" aria-label="Solvely demo video">
+          <div className="hero-homework-demo">
+            <video
+              ref={demoVideoRef}
+              id="homework-demo-video"
+              className="demo-video"
+              aria-label="Solvely product demo"
+              width={1920}
+              height={1080}
+              autoPlay
+              muted
+              playsInline
+            >
+              <source src="/hero-demo.mp4" type="video/mp4" />
+            </video>
+            <HeroOverlayPreview videoRef={demoVideoRef} onReplay={replayDemoVideo} />
           </div>
-        </div>
+        </section>
       </section>
 
       {/* Product Overview Section */}

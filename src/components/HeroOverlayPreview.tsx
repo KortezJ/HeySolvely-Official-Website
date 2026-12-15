@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import type { KeyboardEvent, PointerEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { KeyboardEvent, PointerEvent, RefObject } from 'react'
 import './HeroOverlayPreview.css'
 
 const arrowOffsets: Record<string, [number, number]> = {
@@ -11,17 +11,58 @@ const arrowOffsets: Record<string, [number, number]> = {
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
+const answer = 'x = 16'
+const firstStep = 'Add 4 to both sides to get ¾x = 12.'
+const secondStep = 'Multiply both sides by 4/3 to get x = 16.'
+const responseLength = answer.length + firstStep.length + secondStep.length
+// The equation is already visible in the first frame. Give it a brief reading beat.
+const answerStart = 0.65
+const charactersPerSecond = 32
+
 function resistPull(distance: number) {
   return (8 * distance) / (24 + Math.abs(distance))
 }
 
-export function HeroOverlayPreview() {
+export function HeroOverlayPreview({ videoRef, onReplay }: {
+  videoRef: RefObject<HTMLVideoElement | null>
+  onReplay: () => void
+}) {
   const stageRef = useRef<HTMLDivElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null)
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null)
   const [edgePull, setEdgePull] = useState({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
+  const [typedCharacters, setTypedCharacters] = useState(-1)
+  const visibleAnswer = answer.slice(0, Math.max(0, typedCharacters))
+  const visibleFirstStep = firstStep.slice(0, Math.max(0, typedCharacters - answer.length))
+  const visibleSecondStep = secondStep.slice(0, Math.max(0, typedCharacters - answer.length - firstStep.length))
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    const syncResponse = () => {
+      window.cancelAnimationFrame(frame)
+      const elapsed = video.currentTime - answerStart
+      const count = elapsed >= 0
+        ? reducedMotion.matches ? responseLength : Math.min(responseLength, Math.floor(elapsed * charactersPerSecond) + 1)
+        : video.paused && video.currentTime === 0 ? -1 : 0
+
+      setTypedCharacters(count)
+      if (!video.paused && count < responseLength) frame = window.requestAnimationFrame(syncResponse)
+    }
+
+    const events = ['playing', 'pause', 'seeking', 'seeked', 'ended']
+    events.forEach(event => video.addEventListener(event, syncResponse))
+    syncResponse()
+    return () => {
+      window.cancelAnimationFrame(frame)
+      events.forEach(event => video.removeEventListener(event, syncResponse))
+    }
+  }, [videoRef])
 
   const moveTo = (left: number, top: number, resistAtEdge = false) => {
     const stage = stageRef.current?.getBoundingClientRect()
@@ -126,19 +167,33 @@ export function HeroOverlayPreview() {
           </div>
         </div>
 
-        <div className="hero-overlay-preview-chat">
-          <p className="hero-overlay-preview-prompt">Analyze my screen</p>
-          <div className="hero-overlay-preview-response">
-            <div className="hero-overlay-preview-viewed">Viewed Screen</div>
-            <p>Solve for <i>x</i> in 3<i>x</i> + 7 = 22.</p>
-            <p>Subtract 7: 3<i>x</i> = 15.</p>
-            <p>Divide by 3: <strong><i>x</i> = 5</strong>.</p>
-          </div>
+        <div className="hero-overlay-preview-chat" id="homework-demo-chat" role="log" aria-label="Sample tutoring conversation" aria-busy={typedCharacters >= 0 && typedCharacters < responseLength}>
+          {typedCharacters < 0 ? (
+            <p className="hero-overlay-preview-helper">Try the demo to see Solvely work through the sample problem.</p>
+          ) : (
+            <>
+              <p className="hero-overlay-preview-prompt">Can you solve this and show me the steps?</p>
+              {typedCharacters === 0 ? (
+                <p className="hero-overlay-preview-helper">Reading the sample question…</p>
+              ) : (
+                <div className="hero-overlay-preview-response">
+                  <p className="hero-overlay-preview-answer-label">Answer</p>
+                  <p className="hero-overlay-preview-answer">{visibleAnswer}</p>
+                  {visibleFirstStep && (
+                    <ol className="hero-overlay-preview-steps" aria-label="Solution steps">
+                      <li>{visibleFirstStep}</li>
+                      {visibleSecondStep && <li>{visibleSecondStep}</li>}
+                    </ol>
+                  )}
+                </div>
+              )}
+            </>
+          )}
         </div>
 
-        <div className="hero-overlay-preview-footer" aria-hidden="true">
+        <div className="hero-overlay-preview-footer">
           <div className="hero-overlay-preview-input">
-            <div className="hero-overlay-preview-placeholder">
+            <div className="hero-overlay-preview-placeholder" aria-hidden="true">
               <span>Ask anything ·</span>
               <span className="hero-overlay-preview-key">Ctrl</span>
               <span className="hero-overlay-preview-key">
@@ -146,18 +201,24 @@ export function HeroOverlayPreview() {
               </span>
               <span>Assist</span>
             </div>
-            <span className="hero-overlay-preview-dots">
+            <span className="hero-overlay-preview-dots" aria-hidden="true">
               <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
                 <circle cx="4.5" cy="9" r="1.125" />
                 <circle cx="9" cy="9" r="1.125" />
                 <circle cx="13.5" cy="9" r="1.125" />
               </svg>
             </span>
-            <span className="hero-overlay-preview-send">
+            <button
+              type="button"
+              className="hero-overlay-preview-send"
+              aria-label="Replay demo video"
+              aria-controls="homework-demo-video homework-demo-chat"
+              onClick={onReplay}
+            >
               <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
                 <path transform="translate(3 3)" d="m11.544.458c-.413-.414-1.016-.562-1.573-.381L1.078,2.935C.486,3.125.077,3.627.01,4.244c-.068.618.224,1.197.761,1.511l2.784,1.63,2.74-2.74c.293-.293.768-.293,1.061,0,.293.293.293.768,0,1.061l-2.736,2.736,1.626,2.789c.283.486.784.771,1.334.771.058,0,.116-.003.175-.01.618-.067,1.12-.476,1.311-1.068l2.858-8.894c.179-.557.033-1.159-.38-1.572Z" />
               </svg>
-            </span>
+            </button>
           </div>
         </div>
       </div>
