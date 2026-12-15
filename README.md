@@ -34,10 +34,6 @@ npm run build
 
 ## Automatic deployment
 
-Pushes to `main` run the Vercel workflow. The repository needs these one-time settings:
+The Vercel project is linked to this GitHub repository. Pushes to the production branch, `main`, deploy to `www.heysolvely.com` automatically. The Deployments page shows the commit and status for each release. [Vercel deployments](https://vercel.com/hey-solvely/heysolvely/deployments)
 
-- `VERCEL_ORG_ID` repository variable
-- `VERCEL_PROJECT_ID` repository variable
-- `VERCEL_TOKEN` repository secret
-
-After those are set, website changes deploy without editing Vercel manually. The Windows download CTA uses the stable latest-release asset from the Test-Saas repository, so desktop overlay updates do not require website edits.
+The Windows download CTA uses the stable latest-release asset from the Test-Saas repository, so desktop overlay updates do not require website edits.
