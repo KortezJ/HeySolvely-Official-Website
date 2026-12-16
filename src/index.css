@@ -3888,3 +3888,18 @@ html:has(.embedded-onboarding-shell[open]) {
     width: 100%;
   }
 }
+
+.nav-exam-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+  padding: .9rem;
+  color: #192b3c;
+  text-align: left;
+}
+.nav-exam-links strong { display: block; padding: .25rem .4rem; font-size: .8rem; color: #475d6f; }
+.nav-exam-links a { display: block; padding: .45rem .4rem; color: #173e5c; border-radius: .4rem; text-decoration: none; }
+.nav-exam-links a:hover, .nav-exam-links a:focus-visible { background: #eaf4fa; }
+.nav-exam-index { grid-column: 1 / -1; font-weight: 600; border-bottom: 1px solid #dbe6ed; }
+.nav-exam-mobile summary { cursor: pointer; display: list-item; }
+.nav-exam-mobile .nav-exam-links { grid-template-columns: 1fr; }

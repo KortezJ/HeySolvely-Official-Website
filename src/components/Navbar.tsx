@@ -2,6 +2,20 @@ import React, { useState, useRef, useEffect } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import type { AuthMode } from './AuthModal'
 
+import { examDirectory, examGroups, prepPath } from '../lib/examDirectory'
+
+type NavMenu = 'features' | 'prep'
+
+function ExamLinks() {
+  return <div className="nav-exam-links">
+    <a className="nav-exam-index" href={prepPath()}>All test prep guides <span aria-hidden="true">→</span></a>
+    {examGroups.map(group => <div key={group}>
+      <strong>{group}</strong>
+      {examDirectory.filter(exam => exam.group === group).map(exam => <a key={exam.slug} href={prepPath(exam.slug)}>{exam.name} prep</a>)}
+    </div>)}
+  </div>
+}
+
 interface NavbarProps {
   session: Session | null
   onSignOut: () => void
@@ -24,7 +38,9 @@ export function Navbar({
   onSignOut,
   onAuthClick
 }: NavbarProps) {
-  const [isOpen, setIsOpen] = useState(false)
+  const [openMenu, setOpenMenu] = useState<NavMenu | null>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const prepTriggerRef = useRef<HTMLButtonElement>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [hoveredCard, setHoveredCard] = useState<string | null>(null)
@@ -43,9 +59,10 @@ export function Navbar({
     }
   }
 
-  const handleMouseEnter = () => {
+  const handleMouseEnter = (menu: NavMenu) => {
     clearCloseTimeout()
-    setIsOpen(true)
+    if (openMenu !== menu) openedByHover.current = true
+    setOpenMenu(menu)
   }
 
   const highlightNavItem = (event: React.MouseEvent<HTMLElement>) => {
@@ -56,23 +73,23 @@ export function Navbar({
   const handleMouseLeave = () => {
     clearCloseTimeout()
     closeTimeoutRef.current = window.setTimeout(() => {
-      setIsOpen(false)
+      setOpenMenu(null)
       openedByHover.current = false
       setHoveredCard(null)
     }, 150)
   }
 
-  const toggleOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const toggleOpen = (menu: NavMenu, event: React.MouseEvent<HTMLButtonElement>) => {
     clearCloseTimeout()
     const keepHoverOpen = event.detail > 0 && openedByHover.current
     openedByHover.current = false
-    setIsOpen((prev) => keepHoverOpen || !prev)
+    setOpenMenu(previous => keepHoverOpen || previous !== menu ? menu : null)
   }
 
   const handleLinkClick = () => {
     clearCloseTimeout()
     openedByHover.current = false
-    setIsOpen(false)
+    setOpenMenu(null)
     setMobileMenuOpen(false)
     setProfileMenuOpen(false)
   }
@@ -85,11 +102,12 @@ export function Navbar({
         if (document.activeElement?.closest('#features-menu')) {
           featuresTriggerRef.current?.focus()
         }
+        if (document.activeElement?.closest('#prep-menu')) prepTriggerRef.current?.focus()
         if (document.activeElement?.closest('#profile-menu')) {
           profileTriggerRef.current?.focus()
         }
         openedByHover.current = false
-        setIsOpen(false)
+        setOpenMenu(null)
         setMobileMenuOpen(false)
         setProfileMenuOpen(false)
       }
@@ -114,6 +132,19 @@ export function Navbar({
     document.addEventListener('pointerdown', handlePointerDown)
     return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [profileMenuOpen])
+
+  useEffect(() => {
+    if (!openMenu) return
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !navRef.current?.contains(event.target)) {
+        clearCloseTimeout()
+        openedByHover.current = false
+        setOpenMenu(null)
+      }
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [openMenu])
 
   const features: FeatureItem[] = [
     {
@@ -226,6 +257,35 @@ export function Navbar({
     .map((part) => part[0]?.toUpperCase() || '')
     .join('') || 'S'
 
+  const menuTrigger = (menu: NavMenu, label: string, triggerRef: React.RefObject<HTMLButtonElement | null>) => (
+    <button
+      ref={triggerRef}
+      type="button"
+      className={`shotbase-nav-button ${openMenu === menu ? 'active' : ''}`}
+      onClick={event => toggleOpen(menu, event)}
+      onMouseEnter={(event) => {
+        highlightNavItem(event)
+        handleMouseEnter(menu)
+      }}
+      onMouseLeave={handleMouseLeave}
+      aria-expanded={openMenu === menu}
+      aria-controls={menu + '-menu'}
+    >
+      <span>{label}</span>
+      <div
+        className="shotbase-chevron-icon"
+        style={{
+          transform: openMenu === menu ? 'rotate(0deg)' : 'rotate(180deg)'
+        }}
+        aria-hidden="true"
+      >
+        <svg width="9" height="6" viewBox="0 0 8.919 5.54" fill="currentColor">
+          <path d="M 0.292 3.754 L 3.559 0.417 C 3.834 0.139 4.135 0 4.462 0 C 4.635 0.003 4.792 0.039 4.934 0.106 C 5.076 0.171 5.219 0.275 5.364 0.417 L 8.623 3.754 C 8.82 3.948 8.919 4.189 8.919 4.476 C 8.919 4.67 8.871 4.848 8.776 5.008 C 8.68 5.168 8.552 5.298 8.391 5.397 C 8.234 5.492 8.06 5.54 7.868 5.54 C 7.572 5.54 7.311 5.423 7.086 5.189 L 4.342 2.319 L 4.601 2.319 L 1.838 5.189 C 1.606 5.423 1.344 5.54 1.051 5.54 C 0.859 5.54 0.683 5.492 0.523 5.397 C 0.366 5.298 0.239 5.168 0.143 5.008 C 0.048 4.848 0 4.67 0 4.476 C 0 4.334 0.023 4.204 0.069 4.087 C 0.119 3.967 0.193 3.856 0.292 3.754 Z" />
+        </svg>
+      </div>
+    </button>
+  )
+
   return (
     <header className="shotbase-nav-header" role="banner">
       {/* Desktop Navigation */}
@@ -243,6 +303,7 @@ export function Navbar({
 
               {/* Center Menu Links */}
               <nav
+                ref={navRef}
                 className="shotbase-links-group"
                 aria-label="Main Navigation"
                 onMouseLeave={() => setHighlight((previous) => ({ ...previous, visible: false }))}
@@ -262,42 +323,15 @@ export function Navbar({
                 <a href="/features/focus-mode" className="shotbase-nav-link" onMouseEnter={highlightNavItem} onClick={handleLinkClick}>
                   Undetectability
                 </a>
-                <button
-                  ref={featuresTriggerRef}
-                  type="button"
-                  className={`shotbase-nav-button ${isOpen ? 'active' : ''}`}
-                  onClick={toggleOpen}
-                  onMouseEnter={(event) => {
-                    highlightNavItem(event)
-                    if (!isOpen) openedByHover.current = true
-                    handleMouseEnter()
-                  }}
-                  onMouseLeave={handleMouseLeave}
-                  aria-expanded={isOpen}
-                  aria-controls="features-menu"
-                  aria-label="Features"
-                >
-                  <span>Features</span>
-                  <div
-                    className="shotbase-chevron-icon"
-                    style={{
-                      transform: isOpen ? 'rotate(0deg)' : 'rotate(180deg)'
-                    }}
-                    aria-hidden="true"
-                  >
-                    <svg width="9" height="6" viewBox="0 0 8.919 5.54" fill="currentColor">
-                      <path d="M 0.292 3.754 L 3.559 0.417 C 3.834 0.139 4.135 0 4.462 0 C 4.635 0.003 4.792 0.039 4.934 0.106 C 5.076 0.171 5.219 0.275 5.364 0.417 L 8.623 3.754 C 8.82 3.948 8.919 4.189 8.919 4.476 C 8.919 4.67 8.871 4.848 8.776 5.008 C 8.68 5.168 8.552 5.298 8.391 5.397 C 8.234 5.492 8.06 5.54 7.868 5.54 C 7.572 5.54 7.311 5.423 7.086 5.189 L 4.342 2.319 L 4.601 2.319 L 1.838 5.189 C 1.606 5.423 1.344 5.54 1.051 5.54 C 0.859 5.54 0.683 5.492 0.523 5.397 C 0.366 5.298 0.239 5.168 0.143 5.008 C 0.048 4.848 0 4.67 0 4.476 C 0 4.334 0.023 4.204 0.069 4.087 C 0.119 3.967 0.193 3.856 0.292 3.754 Z" />
-                    </svg>
-                  </div>
-                </button>
+                {menuTrigger('features', 'Features', featuresTriggerRef)}
 
                 {/* Dropdown Contents Panel */}
                 <div
                   id="features-menu"
-                  className={`shotbase-dropdown-panel ${isOpen ? 'show' : ''}`}
-                  inert={!isOpen}
+                  className={`shotbase-dropdown-panel ${openMenu === 'features' ? 'show' : ''}`}
+                  inert={openMenu !== 'features'}
                   onFocus={clearCloseTimeout}
-                  onMouseEnter={handleMouseEnter}
+                  onMouseEnter={() => handleMouseEnter('features')}
                   onMouseLeave={handleMouseLeave}
                 >
                   <div className="shotbase-dropdown-contents">
@@ -333,6 +367,17 @@ export function Navbar({
                   </div>
                 </div>
 
+                {menuTrigger('prep', 'Test Prep', prepTriggerRef)}
+                <div
+                  id="prep-menu"
+                  className={`shotbase-dropdown-panel ${openMenu === 'prep' ? 'show' : ''}`}
+                  inert={openMenu !== 'prep'}
+                  onFocus={clearCloseTimeout}
+                  onMouseEnter={() => handleMouseEnter('prep')}
+                  onMouseLeave={handleMouseLeave}
+                >
+                  <ExamLinks />
+                </div>
                 <a href="/pricing" className="shotbase-nav-link" onMouseEnter={highlightNavItem} onClick={handleLinkClick}>
                   Pricing
                 </a>
@@ -437,6 +482,10 @@ export function Navbar({
                 <a href="/features/focus-mode" className="shotbase-mobile-link" onClick={handleLinkClick}>
                   Undetectability
                 </a>
+                <details className="nav-exam-mobile">
+                  <summary className="shotbase-mobile-link">Test Prep</summary>
+                  <ExamLinks />
+                </details>
                 <div className="shotbase-mobile-section-label">Features</div>
                 {features.map((f) => (
                   <a

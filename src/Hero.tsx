@@ -741,7 +741,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
                 <h4 className="cluely-col-heading">Resources</h4>
                 <ul className="cluely-link-list">
                   <li><a href="/#faq" className="cluely-link">FAQ</a></li>
-                  <li><a href="#" className="cluely-link">Study Guides</a></li>
+                  <li><a href="/test-prep" className="cluely-link">Test prep guides</a></li>
                   <li><a href="#" className="cluely-link">Documentation</a></li>
                   <li><a href="/compare" className="cluely-link">Compare study tools</a></li>
                   <li><a href="/blog" className="cluely-link">Blog</a></li>

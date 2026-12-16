@@ -3,9 +3,13 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { handleBilling } from './server/billing.ts'
 
+import { testPrepPages } from './build/test-prep/plugin.ts'
+
 export default defineConfig(({ mode }) => ({
   server: { cors: false },
+  build: { rolldownOptions: { input: ['index.html', 'test-prep/index.html'] } },
   plugins: [
+    testPrepPages(),
     react(),
     {
       name: 'solvely-billing-dev',

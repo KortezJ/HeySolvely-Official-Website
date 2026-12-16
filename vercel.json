@@ -1,8 +1,7 @@
 {
   "rewrites": [
-    {
-      "source": "/:path((?!api/).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/test-prep", "destination": "/test-prep/index.html" },
+    { "source": "/test-prep/:exam", "destination": "/test-prep/:exam/index.html" },
+    { "source": "/:path((?!api/|test-prep(?:/|$)).*)", "destination": "/index.html" }
   ]
 }

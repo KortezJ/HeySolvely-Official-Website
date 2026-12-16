@@ -1,4 +1,5 @@
-export const SITE_URL = 'https://www.heysolvely.com'
+import { SITE_URL } from './siteUrl'
+export { SITE_URL }
 
 export interface SeoConfig {
   title: string
