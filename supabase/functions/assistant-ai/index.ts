@@ -228,6 +228,12 @@ Deno.serve(async (request) => {
     );
     if (!providerResponse.ok) {
       const status = providerResponse.status;
+      const providerErrorBody = await providerResponse.text().catch(() => "");
+      console.error("Gemini provider request failed", JSON.stringify({
+        status,
+        model,
+        body: providerErrorBody.slice(0, 800),
+      }));
       const usage = await complete("failed", 0, false, status === 429 ? "provider_rate_limit" : "provider_error");
       return response({ error: status === 429 ? "provider_rate_limit" : "provider_error", freeUsesRemaining: usage?.free_uses_remaining }, status === 429 ? 429 : 502);
     }
