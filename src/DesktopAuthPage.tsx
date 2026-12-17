@@ -203,7 +203,7 @@ export function DesktopAuthPage() {
 
       <footer className="desktop-auth-page__download">
         <span>Don’t have HeySolvely yet?</span>
-        <a href={DESKTOP_DOWNLOAD_URL} download="HeySolvely.exe">Download HeySolvely</a>
+        <a href={DESKTOP_DOWNLOAD_URL} download="HeySolvely-Setup.exe">Download HeySolvely</a>
       </footer>
 
       {!checkingSession && modalOpen && state !== 'returning' && state !== 'error' ? (

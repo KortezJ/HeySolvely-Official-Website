@@ -340,7 +340,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <div className="hero-actions">
             <a
               href={DESKTOP_DOWNLOAD_URL}
-              download="HeySolvely.exe"
+              download="HeySolvely-Setup.exe"
               className="download-link hero-desktop-download-link"
               aria-label="Download HeySolvely for Windows"
             >

@@ -1,5 +1,5 @@
 const defaultWindowsReleaseUrl =
-  'https://github.com/KortezJ/HeySolvely-Desktop/releases/download/latest/HeySolvely.exe'
+  'https://github.com/KortezJ/HeySolvely-Desktop/releases/download/latest/HeySolvely-Setup.exe'
 
 const noStoreHeaders = {
   'Cache-Control': 'no-store',
@@ -46,7 +46,7 @@ export default {
 
       const headers = new Headers(noStoreHeaders)
       headers.set('Content-Type', 'application/octet-stream')
-      headers.set('Content-Disposition', 'attachment; filename="HeySolvely.exe"')
+      headers.set('Content-Disposition', 'attachment; filename="HeySolvely-Setup.exe"')
 
       const contentLength = upstream.headers.get('Content-Length')
       if (contentLength) headers.set('Content-Length', contentLength)
