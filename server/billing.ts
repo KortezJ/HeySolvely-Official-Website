@@ -34,6 +34,8 @@ function getBillingContext(env: Environment) {
   if (env.VERCEL_ENV === 'production' && !live) return null
 
   return {
+    supabaseUrl,
+    supabaseKey,
     supabase: createClient(supabaseUrl, supabaseKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     }),
@@ -63,7 +65,7 @@ async function getUser(request: Request, context: BillingContext) {
   if (!token) return null
   const { data, error } = await context.supabase.auth.getUser(token)
   if (error && error.status !== 400 && error.status !== 401 && error.status !== 403) throw error
-  return error ? null : data.user
+  return error || !data.user ? null : { user: data.user, token }
 }
 
 async function getCustomer(context: BillingContext, user: User) {
@@ -112,6 +114,23 @@ async function getPass(context: BillingContext, customerId: string, userId: stri
     if (paidPlan?.plan) return { tier: 'pro', status: 'active', plan: paidPlan.plan }
   }
   return null
+}
+
+async function hasActiveTestProGrant(context: BillingContext, userId: string, accessToken: string) {
+  // This table is readable only by the authenticated owner. It has no client
+  // write policies, so only an operator can issue or revoke a test grant.
+  const client = createClient(context.supabaseUrl, context.supabaseKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { Authorization: `Bearer ${accessToken}` } },
+  })
+  const { data, error } = await client
+    .from('pro_test_access_grants')
+    .select('expires_at')
+    .eq('user_id', userId)
+    .gt('expires_at', new Date().toISOString())
+    .maybeSingle()
+  if (error) throw error
+  return Boolean(data)
 }
 
 async function startCheckout(request: Request, context: BillingContext, user: User) {
@@ -284,10 +303,15 @@ export async function handleBilling(route: BillingRoute, request: Request, env: 
     if (!context) return Response.json({ error: 'Billing is temporarily unavailable.' }, { status: 503, headers })
     if (route === 'stripe-webhook') return await handleWebhook(request, context)
 
-    const user = await getUser(request, context)
-    if (!user) return Response.json({ error: 'Sign in to continue.' }, { status: 401, headers })
+    const account = await getUser(request, context)
+    if (!account) return Response.json({ error: 'Sign in to continue.' }, { status: 401, headers })
+    const { user, token } = account
     if (route === 'checkout') return await startCheckout(request, context, user)
     if (route === 'billing-portal') return await openBillingPortal(context, user)
+
+    if (await hasActiveTestProGrant(context, user.id, token)) {
+      return Response.json({ pass: { tier: 'pro', status: 'active', plan: 'monthly' } }, { headers })
+    }
 
     const customer = await getCustomer(context, user)
     const pass = customer ? await getPass(context, customer.id, user.id) : null
