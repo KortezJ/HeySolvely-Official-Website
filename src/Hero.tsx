@@ -17,8 +17,26 @@ import { getOnboardingProfile } from './lib/onboarding'
 const heroTitle = '#1 Invisible AI Tutor That Sees, Solves, and Explains'
 const heroTitleParts = [...heroTitle.matchAll(/\S+|\s+/g)]
 
+type DownloadPlatform = 'windows' | 'mac' | 'mobile' | 'other'
+
+function detectDownloadPlatform(): DownloadPlatform {
+  if (typeof window === 'undefined') return 'other'
+
+  const userAgentData = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData
+  const platform = userAgentData?.platform || navigator.platform || navigator.userAgent
+
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.matchMedia('(max-width: 768px)').matches) {
+    return 'mobile'
+  }
+
+  if (/Mac/i.test(platform)) return 'mac'
+  if (/Win/i.test(platform)) return 'windows'
+  return 'other'
+}
+
 export function Hero({ showPricing = false }: { showPricing?: boolean }) {
   const localOnboardingPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).get('test') === '1'
+  const [downloadPlatform] = useState<DownloadPlatform>(detectDownloadPlatform)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [authMode, setAuthMode] = useState<AuthMode | null>(() => {
     const requestedAuth = new URLSearchParams(window.location.search).get('auth')
@@ -338,18 +356,20 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           </p>
 
           <div className="hero-actions">
-            <a
-              href="/download?platform=windows"
-              className="download-link hero-desktop-download-link"
-              aria-label="Download HeySolvely for Windows"
-            >
-              <Microsoft aria-hidden="true" />
-              <span>Get for Windows</span>
-            </a>
-            {MAC_DOWNLOAD_URL ? (
+            {downloadPlatform !== 'mac' && downloadPlatform !== 'mobile' ? (
+              <a
+                href="/download?platform=windows"
+                className="download-link hero-desktop-download-link"
+                aria-label="Download HeySolvely for Windows"
+              >
+                <Microsoft aria-hidden="true" />
+                <span>Get for Windows</span>
+              </a>
+            ) : null}
+            {downloadPlatform === 'mac' && MAC_DOWNLOAD_URL ? (
               <a
                 href="/download?platform=mac"
-                className="download-link download-link-mac"
+                className="download-link download-link-mac hero-desktop-download-link"
                 aria-label="Download HeySolvely for Mac"
               >
                 <AppleIcon />
