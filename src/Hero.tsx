@@ -11,7 +11,7 @@ import { PricingContent } from './components/PricingContent'
 import { DownloadLinkForm } from './components/DownloadLinkForm'
 import { EmbeddedOnboarding } from './components/EmbeddedOnboarding'
 import { supabase } from './lib/supabase'
-import { DESKTOP_DOWNLOAD_URL, MAC_DOWNLOAD_URL } from './lib/desktopDownload'
+import { MAC_DOWNLOAD_URL } from './lib/desktopDownload'
 import { getOnboardingProfile } from './lib/onboarding'
 
 const heroTitle = '#1 Invisible AI Tutor That Sees, Solves, and Explains'
@@ -339,8 +339,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
 
           <div className="hero-actions">
             <a
-              href={DESKTOP_DOWNLOAD_URL}
-              download="HeySolvely-Setup.exe"
+              href="/download?platform=windows"
               className="download-link hero-desktop-download-link"
               aria-label="Download HeySolvely for Windows"
             >
@@ -349,8 +348,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             </a>
             {MAC_DOWNLOAD_URL ? (
               <a
-                href={MAC_DOWNLOAD_URL}
-                download="HeySolvely-macOS.dmg"
+                href="/download?platform=mac"
                 className="download-link download-link-mac"
                 aria-label="Download HeySolvely for Mac"
               >

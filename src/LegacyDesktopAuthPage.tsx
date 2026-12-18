@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { useSearchParams } from 'react-router-dom'
 import { AuthModal, type AuthMode } from './components/AuthModal'
-import { DESKTOP_DOWNLOAD_URL } from './lib/desktopDownload'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 type HandoffState = 'ready' | 'returning' | 'closed' | 'error'
@@ -188,7 +187,7 @@ export function LegacyDesktopAuthPage() {
 
       <footer className="desktop-auth-page__download">
         <span>Don’t have HeySolvely yet?</span>
-        <a href={DESKTOP_DOWNLOAD_URL}>Download HeySolvely</a>
+        <a href="/download">Download HeySolvely</a>
       </footer>
 
       {!checkingSession && modalOpen && state !== 'returning' && state !== 'error' ? (

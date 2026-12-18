@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Hero } from './Hero'
+import { DownloadPage } from './DownloadPage'
 import { DesktopAuthPage } from './DesktopAuthPage'
 import { LegacyDesktopAuthPage } from './LegacyDesktopAuthPage'
 import { OnboardingPage } from './OnboardingPage'
@@ -14,6 +15,7 @@ import './components/SearchLanding.css'
 
 const pricingDescription = 'Choose your Solvely plan for homework help, step-by-step explanations, on-screen guidance for notes and code, and real-time lecture transcription.'
 const comparisonIndexDescription = 'Compare HeySolvely with leading homework helpers and study apps for screen-aware help, step-by-step explanations, lecture support, and study workflows.'
+const downloadDescription = 'Download HeySolvely for Windows or Mac with step-by-step installation, first-launch, and permission instructions.'
 
 const seoByPath: Record<string, SeoConfig> = {
   '/': {
@@ -62,6 +64,23 @@ const seoByPath: Record<string, SeoConfig> = {
       description: pricingDescription,
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': `${SITE_URL}/#software` },
+    },
+  },
+  '/download': {
+    title: 'Download HeySolvely | Windows and Mac Setup',
+    description: downloadDescription,
+    path: '/download',
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      '@id': `${SITE_URL}/download#howto`,
+      name: 'How to download and install HeySolvely',
+      description: downloadDescription,
+      step: [
+        { '@type': 'HowToStep', name: 'Choose your platform', url: `${SITE_URL}/download` },
+        { '@type': 'HowToStep', name: 'Install HeySolvely', url: `${SITE_URL}/download#download-windows` },
+        { '@type': 'HowToStep', name: 'Open HeySolvely and sign in', url: `${SITE_URL}/download#download-mac` },
+      ],
     },
   },
   '/desktop-auth': {
@@ -178,6 +197,7 @@ function App() {
   if (onboardingPreviewRoute) page = <Hero />
   else if (path === '/refund-request') page = <RefundRequestPage />
   else if (path === '/support/usage') page = <UsageReviewPage />
+  else if (path === '/download') page = <DownloadPage />
   else if (legal) page = <LegalPage policy={legal} />
   else if (path === '/compare') page = <ComparisonIndexPage />
   else if (path.startsWith('/compare/')) {
