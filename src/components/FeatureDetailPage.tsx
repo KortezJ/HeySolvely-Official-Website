@@ -80,13 +80,13 @@ export const featurePages: FeaturePageContent[] = [
     seoDescription: 'Use Solvely Study Vault to keep homework questions, solutions, and review material organized for your next study session.',
   },
   {
-    slug: 'focus-mode',
-    eyebrow: 'Focus Mode',
-    title: 'A focused overlay that stays out of your way.',
-    description: 'Focus Mode keeps Solvely available on-screen without taking over your workflow. Open it when you need clarity, move it aside, or close it when you want a clean canvas.',
-    detailHeading: 'Designed for focus, privacy, and control.',
-    detail: 'We call this Focus Mode—not an invisibility promise. It is a low-distraction desktop overlay built to keep your attention on the work in front of you. Use it responsibly and follow the rules for your course, school, or workplace.',
-    highlights: ['Open help when you need it', 'Move or close the overlay in a moment', 'Keep your desktop workflow focused'],
+    slug: 'undetectability',
+    eyebrow: 'Undetectability',
+    title: 'Undetectable on screen. Present when you need it.',
+    description: 'Undetectability keeps Solvely on your screen without appearing in screen shares or recordings. Open it when you need clarity, move it aside, or close it when you want a clean canvas.',
+    detailHeading: 'Private by design, ready on demand.',
+    detail: 'Undetectability is built around a low-distraction desktop overlay that is designed to stay out of screen captures and recordings, so your study workflow stays yours. Help remains one shortcut away without taking over the work in front of you. Use it responsibly and follow the rules for your course, school, or workplace.',
+    highlights: ['Designed to stay hidden from screen shares and recordings', 'Open help when you need it', 'Move or close the overlay in a moment'],
     steps: [
       { title: 'Open on demand', description: 'Bring up the assistant only when a question needs another perspective.' },
       { title: 'Ask in context', description: 'Capture the problem you are already viewing and choose an answer, hint, or explanation.' },
@@ -94,9 +94,9 @@ export const featurePages: FeaturePageContent[] = [
     ],
     visualLabel: 'Undetectability',
     visualValue: 'Overlay ready',
-    visualSecondary: 'Low distraction · on demand',
-    seoTitle: 'Solvely Focus Mode | Private On-Screen Study Assistant',
-    seoDescription: 'Learn how Solvely Focus Mode keeps an on-screen study assistant private, low-distraction, and available when you need help.',
+    visualSecondary: 'Hidden from capture · on demand',
+    seoTitle: 'Undetectability | Undetectable On-Screen Study Assistant | Solvely',
+    seoDescription: 'Learn how Solvely undetectability keeps an on-screen study assistant hidden from screen shares and recordings, with help ready whenever you need it.',
   },
   {
     slug: 'share-export',
@@ -138,8 +138,13 @@ export const featurePages: FeaturePageContent[] = [
   },
 ]
 
+const featureSlugAliases: Record<string, string> = {
+  'focus-mode': 'undetectability',
+}
+
 export function getFeaturePage(slug: string) {
-  return featurePages.find((feature) => feature.slug === slug)
+  const canonicalSlug = featureSlugAliases[slug] ?? slug
+  return featurePages.find((feature) => feature.slug === canonicalSlug)
 }
 
 function FeatureVisual({ feature }: { feature: FeaturePageContent }) {
@@ -242,7 +247,7 @@ export function FeatureDetailPage({ feature }: { feature: FeaturePageContent }) 
         <a href="/" className="feature-detail-footer-brand">HeySolvely</a>
         <nav aria-label="Feature page footer navigation">
           <a href="/features/instant-capture">Features</a>
-          <a href="/features/focus-mode">Undetectability</a>
+          <a href="/features/undetectability">Undetectability</a>
           <a href="/pricing">Pricing</a>
           <a href="/compare">Compare tools</a>
         </nav>

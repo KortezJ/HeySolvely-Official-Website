@@ -198,9 +198,9 @@ export function Navbar({
     },
     {
       name: 'Local AI',
-      title: 'Focus Mode',
-      description: 'A low-distraction overlay that stays out of your way.',
-      href: '/features/focus-mode',
+      title: 'Undetectability',
+      description: 'An overlay designed to stay out of screen shares and recordings.',
+      href: '/features/undetectability',
       bg: 'rgba(114, 84, 218, 0.10)',
       hoverBg: 'rgba(114, 84, 218, 0.20)',
       badgeBg: 'rgb(168, 140, 255)',
@@ -320,7 +320,7 @@ export function Navbar({
                     transform: `translateX(${highlight.left}px)`,
                   }}
                 />
-                <a href="/features/focus-mode" className="shotbase-nav-link" onMouseEnter={highlightNavItem} onClick={handleLinkClick}>
+                <a href="/features/undetectability" className="shotbase-nav-link" onMouseEnter={highlightNavItem} onClick={handleLinkClick}>
                   Undetectability
                 </a>
                 {menuTrigger('features', 'Features', featuresTriggerRef)}
@@ -479,7 +479,7 @@ export function Navbar({
           {mobileMenuOpen && (
             <div className="shotbase-mobile-drawer">
               <div className="shotbase-mobile-links">
-                <a href="/features/focus-mode" className="shotbase-mobile-link" onClick={handleLinkClick}>
+                <a href="/features/undetectability" className="shotbase-mobile-link" onClick={handleLinkClick}>
                   Undetectability
                 </a>
                 <details className="nav-exam-mobile">

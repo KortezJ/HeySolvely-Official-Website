@@ -352,7 +352,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <p className="hero-subtitle">
             <span>Solvely gives real-time answers,</span>{' '}
             <span>step-by-step solutions,</span>{' '}
-            <span>and clear explanations for homework and exam prep—all while staying private and distraction-free.</span>
+            <span>and clear explanations for homework and exam prep, all while completely undetectable.</span>
           </p>
 
           <div className="hero-actions">
@@ -440,7 +440,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
               <div className="showcase-card-copy">
                 <h3>Help where you work</h3>
                 <p>Keep the assistant close while your workspace stays in view.</p>
-                <a className="how-step-link" href="/features/focus-mode">Explore Focus Mode</a>
+                <a className="how-step-link" href="/features/undetectability">Explore Undetectability</a>
               </div>
               <ProductVisual kind="workspace" />
             </div>
@@ -509,12 +509,12 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
               <div className="how-step-box">
                 <ProductVisual kind="focus" />
               </div>
-              <div className="how-step-meta" id="focus-mode">
+              <div className="how-step-meta" id="undetectability">
                 <h3 className="how-step-title">Undetectability</h3>
                 <p className="how-step-desc">
                   Solvely stays quiet and out of the way on your screen, keeping your workflow private while you focus on learning and getting things done.
                 </p>
-                <a className="how-step-link" href="/features/focus-mode">Learn about Undetectability</a>
+                <a className="how-step-link" href="/features/undetectability">Learn about Undetectability</a>
               </div>
             </div>
           </div>

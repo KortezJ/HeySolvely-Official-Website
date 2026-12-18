@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/features/focus-mode",
+      "destination": "/features/undetectability",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/test-prep", "destination": "/test-prep/index.html" },
     { "source": "/test-prep/:exam", "destination": "/test-prep/:exam/index.html" },

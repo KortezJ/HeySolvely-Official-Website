@@ -162,16 +162,17 @@ function getSeoConfig(path: string): SeoConfig {
     ? getFeaturePage(path.slice('/features/'.length))
     : undefined
   if (feature) {
+    const featurePath = `/features/${feature.slug}`
     return {
       title: feature.seoTitle,
       description: feature.seoDescription,
-      path,
+      path: featurePath,
       structuredData: {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
-        '@id': `${SITE_URL}${path}#webpage`,
+        '@id': `${SITE_URL}${featurePath}#webpage`,
         name: feature.seoTitle,
-        url: `${SITE_URL}${path}`,
+        url: `${SITE_URL}${featurePath}`,
         description: feature.seoDescription,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: { '@id': `${SITE_URL}/#software` },
