@@ -298,9 +298,9 @@ export function Navbar({
             {/* Top Main Row */}
             <div className="shotbase-nav-main-row">
               {/* Brand Logo */}
-              <a href="/" className="shotbase-brand-link" aria-label="Solvely home" onClick={handleLinkClick}>
+              <a href="/" className="shotbase-brand-link" aria-label="HeySolvely home" onClick={handleLinkClick}>
                 <BrandMark />
-                <span className="shotbase-brand-text">Solvely</span>
+                <span className="shotbase-brand-text">HeySolvely</span>
               </a>
 
               {/* Center Menu Links */}
@@ -460,9 +460,9 @@ export function Navbar({
       <div className="shotbase-mobile-nav">
         <div className="shotbase-nav-surface mobile">
           <div className="shotbase-nav-main-row mobile">
-            <a href="/" className="shotbase-brand-link" aria-label="Solvely home" onClick={handleLinkClick}>
+            <a href="/" className="shotbase-brand-link" aria-label="HeySolvely home" onClick={handleLinkClick}>
               <BrandMark />
-              <span className="shotbase-brand-text">Solvely</span>
+              <span className="shotbase-brand-text">HeySolvely</span>
             </a>
 
             <button

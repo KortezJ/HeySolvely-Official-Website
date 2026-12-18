@@ -204,6 +204,12 @@ button, input, select, textarea {
   object-fit: contain;
 }
 
+.shotbase-brand-link .heysolvely-brand-mark {
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+}
+
 .shotbase-brand-text {
   font-family: var(--font-display);
   font-size: 20px;
@@ -1167,9 +1173,12 @@ button, input, select, textarea {
 }
 
 .download-link-mac {
+  width: 152px;
+}
+
+.download-link-mac:not(.hero-desktop-download-link) {
   --download-base: #20222a;
   --download-highlight: #3d414b;
-  width: 152px;
 }
 
 .download-link:is(:hover, :focus-visible) {
