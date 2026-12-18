@@ -351,8 +351,11 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
 
           <p className="hero-subtitle">
             <span>Solvely gives real-time answers,</span>{' '}
-            <span>step-by-step solutions,</span>{' '}
-            <span>and clear explanations for homework and exam prep, all while completely undetectable.</span>
+            <span className="hero-subtitle-keep">step-by-step solutions,</span>{' '}
+            <span>and clear explanations</span>
+            <br className="hero-subtitle-break" />{' '}
+            <span>{'for\u00a0homework and exam prep,'}</span>{' '}
+            <span className="hero-subtitle-keep">all while completely undetectable.</span>
           </p>
 
           <div className="hero-actions">

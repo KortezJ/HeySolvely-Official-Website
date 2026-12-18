@@ -948,6 +948,17 @@ button, input, select, textarea {
   text-wrap: balance;
 }
 
+.landing-hero .hero-subtitle {
+  max-width: 42rem;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.55;
+  text-wrap: wrap;
+}
+
+.landing-hero .hero-subtitle-keep {
+  white-space: nowrap;
+}
+
 @keyframes hero-text-enter {
   from {
     opacity: 0;
@@ -1011,12 +1022,20 @@ button, input, select, textarea {
     animation: hero-subtitle-enter 760ms cubic-bezier(0.22, 1, 0.36, 1) 640ms backwards;
   }
 
-  .hero-subtitle > span:nth-child(2) {
+  .hero-subtitle > span:nth-of-type(2) {
     animation-delay: 780ms;
   }
 
-  .hero-subtitle > span:nth-child(3) {
+  .hero-subtitle > span:nth-of-type(3) {
     animation-delay: 920ms;
+  }
+
+  .hero-subtitle > span:nth-of-type(4) {
+    animation-delay: 1020ms;
+  }
+
+  .hero-subtitle > span:nth-of-type(5) {
+    animation-delay: 1100ms;
   }
 
   [data-scroll-reveal="pending"]:not(:focus-within) {
@@ -1320,6 +1339,11 @@ button, input, select, textarea {
     line-height: 1.5;
   }
 
+  .landing-hero .hero-subtitle {
+    max-width: 32rem;
+    line-height: 1.5;
+  }
+
   .hero-actions {
     width: 100%;
     flex-direction: column;
@@ -1366,6 +1390,12 @@ button, input, select, textarea {
   .trio-container,
   .testimonials-container {
     gap: 2.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .landing-hero .hero-subtitle-break {
+    display: none;
   }
 }
 
