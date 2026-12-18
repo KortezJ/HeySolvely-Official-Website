@@ -116,6 +116,9 @@ export function DownloadPage() {
               <li><strong>Allow Screen Recording.</strong> If you use screen help, open System Settings → Privacy &amp; Security → Screen Recording and allow HeySolvely.</li>
               <li><strong>Sign in and start.</strong> Return to HeySolvely, sign in, and open the dashboard or overlay.</li>
             </ol>
+            <p className="download-guide-note">
+              If HeySolvely says <strong>“No question detected on screen,”</strong> open Apple menu → System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording (called <strong>Screen Recording</strong> on older macOS), turn on HeySolvely, then quit with <strong>Command-Q</strong> and reopen it. Keep the question visible and readable on the selected display.
+            </p>
 
             <a className="download-guide-button download-guide-button--mac" href={MAC_DOWNLOAD_URL} download="HeySolvely-macOS.dmg">
               <AppleIcon /> Download for Mac
