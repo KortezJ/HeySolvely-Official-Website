@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Hero } from './Hero'
 import { DownloadPage } from './DownloadPage'
 import { DesktopAuthPage } from './DesktopAuthPage'
@@ -184,7 +185,8 @@ function getSeoConfig(path: string): SeoConfig {
 }
 
 function App() {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const { pathname, search } = useLocation()
+  const path = pathname.replace(/\/+$/, '') || '/'
   const legal = getLegalPage(path)
 
   useEffect(() => {
@@ -192,8 +194,8 @@ function App() {
   }, [path])
 
   const onboardingPreviewRoute = import.meta.env.DEV
-    && window.location.pathname === '/onboarding'
-    && new URLSearchParams(window.location.search).get('test') === '1'
+    && pathname === '/onboarding'
+    && new URLSearchParams(search).get('test') === '1'
   let page = <Hero />
   if (onboardingPreviewRoute) page = <Hero />
   else if (path === '/refund-request') page = <RefundRequestPage />
@@ -210,12 +212,12 @@ function App() {
     page = feature ? <FeatureDetailPage feature={feature} /> : <Hero />
   }
   // Retain the existing handoff until the signed desktop update is available.
-  else if (window.location.pathname === '/desktop-auth') page = new URLSearchParams(window.location.search).has('code_challenge')
+  else if (pathname === '/desktop-auth') page = new URLSearchParams(search).has('code_challenge')
     ? <DesktopAuthPage />
     : <LegacyDesktopAuthPage />
-  else if (['/onboarding', '/onboarding/'].includes(window.location.pathname)) page = <OnboardingPage />
-  else if (['/pricing', '/pricing/'].includes(window.location.pathname)) page = <Hero showPricing />
-  else if (['/blog', '/blog/'].includes(window.location.pathname)) {
+  else if (['/onboarding', '/onboarding/'].includes(pathname)) page = <OnboardingPage />
+  else if (['/pricing', '/pricing/'].includes(pathname)) page = <Hero showPricing />
+  else if (['/blog', '/blog/'].includes(pathname)) {
     page = (
       <main className="blog-page">
         <a href="/">Back to HeySolvely</a>

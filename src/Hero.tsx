@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import AppleIcon from './AppleIcon'
 import Microsoft from './MicrosoftIcon'
@@ -12,7 +13,7 @@ import { PricingContent } from './components/PricingContent'
 import { DownloadLinkForm } from './components/DownloadLinkForm'
 import { EmbeddedOnboarding } from './components/EmbeddedOnboarding'
 import { supabase } from './lib/supabase'
-import { MAC_DOWNLOAD_URL } from './lib/desktopDownload'
+import { DESKTOP_DOWNLOAD_URL, MAC_DOWNLOAD_URL } from './lib/desktopDownload'
 import { getOnboardingProfile } from './lib/onboarding'
 
 const heroTitle = '#1 Invisible AI Tutor That Sees, Solves, and Explains'
@@ -36,6 +37,7 @@ function detectDownloadPlatform(): DownloadPlatform {
 }
 
 export function Hero({ showPricing = false }: { showPricing?: boolean }) {
+  const navigate = useNavigate()
   const localOnboardingPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).get('test') === '1'
   const [downloadPlatform] = useState<DownloadPlatform>(detectDownloadPlatform)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
@@ -49,6 +51,14 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
   const [onboardingPreview, setOnboardingPreview] = useState(localOnboardingPreview)
   const landingPageRef = useRef<HTMLDivElement>(null)
   const demoVideoRef = useRef<HTMLVideoElement>(null)
+  const showDownloadInstructions = (event: React.MouseEvent<HTMLAnchorElement>, platform: 'windows' | 'mac') => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    // Let the browser activate the download link before navigating within the same document.
+    window.setTimeout(() => {
+      navigate(`/download?platform=${platform}`, { state: { downloadRequested: platform } })
+    }, 0)
+  }
   const replayDemoVideo = () => {
     const video = demoVideoRef.current
     if (!video) return
@@ -362,7 +372,9 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <div className="hero-actions">
             {downloadPlatform !== 'mac' && downloadPlatform !== 'mobile' ? (
               <a
-                href="/download?platform=windows"
+                href={DESKTOP_DOWNLOAD_URL}
+                download="HeySolvely-Setup.exe"
+                onClick={(event) => showDownloadInstructions(event, 'windows')}
                 className="download-link hero-desktop-download-link"
                 aria-label="Download HeySolvely for Windows"
               >
@@ -372,7 +384,9 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             ) : null}
             {downloadPlatform === 'mac' && MAC_DOWNLOAD_URL ? (
               <a
-                href="/download?platform=mac"
+                href={MAC_DOWNLOAD_URL}
+                download="HeySolvely-macOS.dmg"
+                onClick={(event) => showDownloadInstructions(event, 'mac')}
                 className="download-link download-link-mac hero-desktop-download-link"
                 aria-label="Download HeySolvely for Mac"
               >

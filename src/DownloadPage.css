@@ -160,6 +160,7 @@
 }
 
 .download-guide-steps strong { color: #18243a; }
+.download-guide-steps a { color: #1469b8; font-weight: 600; }
 
 .download-guide-button {
   display: inline-flex;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { Navbar } from './components/Navbar'
 import type { AuthMode } from './components/AuthModal'
@@ -9,6 +10,11 @@ import { supabase } from './lib/supabase'
 import './DownloadPage.css'
 
 export function DownloadPage() {
+  const { search, state } = useLocation()
+  const platform = new URLSearchParams(search).get('platform')
+  const windowsDownloadRequested = platform === 'windows' && state?.downloadRequested === 'windows'
+  const macDownloadRequested = platform === 'mac' && state?.downloadRequested === 'mac'
+  const downloadRequested = windowsDownloadRequested || macDownloadRequested
   const [session, setSession] = useState<Session | null>(null)
 
   useEffect(() => {
@@ -30,7 +36,6 @@ export function DownloadPage() {
   }, [])
 
   useEffect(() => {
-    const platform = new URLSearchParams(window.location.search).get('platform')
     const targetId = platform === 'mac'
       ? 'download-mac'
       : platform === 'windows'
@@ -42,7 +47,7 @@ export function DownloadPage() {
       document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [platform])
 
   const handleAuthClick = (mode: AuthMode) => {
     window.location.assign(`/?auth=${mode}`)
@@ -62,10 +67,13 @@ export function DownloadPage() {
 
         <header className="download-guide-hero">
           <p className="download-guide-eyebrow">Get started</p>
-          <h1>Download HeySolvely and get set up in minutes.</h1>
+          <h1>
+            {downloadRequested ? 'Install HeySolvely and get set up in minutes.' : 'Download HeySolvely and get set up in minutes.'}
+          </h1>
           <p>
-            Choose your computer below. We&apos;ll walk you through installing the app,
-            opening it for the first time, and giving it the permissions it needs.
+            {downloadRequested
+              ? 'While your download finishes, follow the installation instructions for your computer below.'
+              : "Choose your computer below. We'll walk you through installing the app, opening it for the first time, and giving it the permissions it needs."}
           </p>
           <nav className="download-guide-jump-links" aria-label="Choose your computer">
             <a href="#download-windows"><Microsoft aria-hidden="true" /> Windows</a>
@@ -85,15 +93,25 @@ export function DownloadPage() {
             </div>
 
             <ol className="download-guide-steps">
-              <li><strong>Download the installer.</strong> Select the button below and save the setup file.</li>
+              <li>
+                <strong>{windowsDownloadRequested ? 'Wait for the installer to download.' : 'Download the installer.'}</strong>{' '}
+                {windowsDownloadRequested ? (
+                  <>
+                    Your download should start automatically. If it doesn&apos;t,{' '}
+                    <a href={DESKTOP_DOWNLOAD_URL} download="HeySolvely-Setup.exe">download the installer again</a>.
+                  </>
+                ) : 'Select the button below and save the setup file.'}
+              </li>
               <li><strong>Open the setup file.</strong> Follow the installation prompts and keep the default options unless you need a different folder.</li>
               <li><strong>Launch HeySolvely.</strong> Open it from the desktop shortcut or Start Menu, then sign in with your account.</li>
               <li><strong>Start your assistant.</strong> Keep the app open, then use the dashboard or overlay when you need help.</li>
             </ol>
 
-            <a className="download-guide-button download-guide-button--windows" href={DESKTOP_DOWNLOAD_URL} download="HeySolvely-Setup.exe">
-              <Microsoft aria-hidden="true" /> Download for Windows
-            </a>
+            {!windowsDownloadRequested && (
+              <a className="download-guide-button download-guide-button--windows" href={DESKTOP_DOWNLOAD_URL} download="HeySolvely-Setup.exe">
+                <Microsoft aria-hidden="true" /> Download for Windows
+              </a>
+            )}
             <p className="download-guide-note">
               If Windows shows a SmartScreen warning while the app is unsigned, choose <strong>More info</strong> and then <strong>Run anyway</strong> only if you downloaded it from this site.
             </p>
@@ -110,7 +128,15 @@ export function DownloadPage() {
             </div>
 
             <ol className="download-guide-steps">
-              <li><strong>Download the DMG.</strong> Select the button below and wait for the Mac disk image to finish downloading.</li>
+              <li>
+                <strong>{macDownloadRequested ? 'Wait for the DMG to download.' : 'Download the DMG.'}</strong>{' '}
+                {macDownloadRequested ? (
+                  <>
+                    Your download should start automatically. If it doesn&apos;t,{' '}
+                    <a href={MAC_DOWNLOAD_URL} download="HeySolvely-macOS.dmg">download the DMG again</a>.
+                  </>
+                ) : 'Select the button below and wait for the Mac disk image to finish downloading.'}
+              </li>
               <li><strong>Move HeySolvely to Applications.</strong> Open the DMG, then drag HeySolvely into your Applications folder.</li>
               <li><strong>Open it the first time.</strong> In Applications, right-click HeySolvely and choose <strong>Open</strong> if macOS asks you to confirm.</li>
               <li><strong>Allow Screen Recording.</strong> If you use screen help, open System Settings → Privacy &amp; Security → Screen Recording and allow HeySolvely.</li>
@@ -120,9 +146,11 @@ export function DownloadPage() {
               If HeySolvely says <strong>“No question detected on screen,”</strong> open Apple menu → System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording (called <strong>Screen Recording</strong> on older macOS), turn on HeySolvely, then quit with <strong>Command-Q</strong> and reopen it. If HeySolvely is not listed, try <strong>Analyze my screen</strong> once and check this setting again. Keep the question visible and readable on the selected display.
             </p>
 
-            <a className="download-guide-button download-guide-button--mac" href={MAC_DOWNLOAD_URL} download="HeySolvely-macOS.dmg">
-              <AppleIcon /> Download for Mac
-            </a>
+            {!macDownloadRequested && (
+              <a className="download-guide-button download-guide-button--mac" href={MAC_DOWNLOAD_URL} download="HeySolvely-macOS.dmg">
+                <AppleIcon /> Download for Mac
+              </a>
+            )}
             <p className="download-guide-note">
               The current Mac build is unsigned while signing is being finalized. If macOS blocks it, use the right-click <strong>Open</strong> option rather than opening it by double-clicking first.
             </p>
