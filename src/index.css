@@ -176,18 +176,28 @@ button, input, select, textarea {
 .shotbase-brand-link {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   text-decoration: none;
   cursor: pointer;
   flex-shrink: 0;
   justify-self: start;
 }
 
+.shotbase-brand-mark {
+  display: block;
+  height: 29px;
+  width: auto;
+  flex-shrink: 0;
+  user-select: none;
+}
+
 .shotbase-brand-text {
-  font-family: var(--font-body);
-  font-size: 14px;
+  font-family: var(--font-display);
+  font-size: 20px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
   color: var(--nav-ink);
 }
 
@@ -929,6 +939,20 @@ button, input, select, textarea {
   margin-bottom: 1rem;
   max-width: 50rem;
   text-wrap: balance;
+}
+
+.landing-hero .hero-title .hero-title-letter {
+  background-image: linear-gradient(180deg, #ffffff 8%, #a9dcff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.landing-hero .hero-title .hero-title-brush .hero-title-letter {
+  background-image: none;
+  color: color-mix(in srgb, #e8faff var(--brush-strength, 0%), rgb(255 255 255 / 0.64));
+  -webkit-text-fill-color: currentColor;
 }
 
 .hero-divider {
