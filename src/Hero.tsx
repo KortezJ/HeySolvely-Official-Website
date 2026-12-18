@@ -407,7 +407,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
               playsInline
               loop
             >
-              <source src="/hero-demo.mp4?v=2" type="video/mp4" />
+              <source src="/hero-demo.mp4?v=3" type="video/mp4" />
             </video>
           </div>
         </section>
