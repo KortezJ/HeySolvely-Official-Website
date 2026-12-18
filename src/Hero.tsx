@@ -347,33 +347,17 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
               <Microsoft aria-hidden="true" />
               <span>Get for Windows</span>
             </a>
-            <div hidden>
-              {MAC_DOWNLOAD_URL ? (
-                <a
-                  href={MAC_DOWNLOAD_URL}
-                  className="download-link download-link-mac"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Download HeySolvely for Mac"
-                >
-                  <AppleIcon />
-                  <span>Get for Mac</span>
-                </a>
-              ) : (
-                <div className="hero-download-option">
-                  <button
-                    type="button"
-                    className="download-link download-link-mac"
-                    disabled
-                    aria-describedby="mac-download-status"
-                  >
-                    <AppleIcon />
-                    <span>Get for Mac</span>
-                  </button>
-                  <span id="mac-download-status">Coming soon</span>
-                </div>
-              )}
-            </div>
+            {MAC_DOWNLOAD_URL ? (
+              <a
+                href={MAC_DOWNLOAD_URL}
+                download="HeySolvely-macOS.dmg"
+                className="download-link download-link-mac"
+                aria-label="Download HeySolvely for Mac"
+              >
+                <AppleIcon />
+                <span>Get for Mac</span>
+              </a>
+            ) : null}
             <DownloadLinkForm
               authReady={authReady}
               session={session}
