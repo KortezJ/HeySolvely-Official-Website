@@ -330,7 +330,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <h1 className="hero-title" aria-label={heroTitle}>
             {heroTitleParts.map(({ 0: part, index: offset = 0 }) => {
               if (part === ' ') return part
-              if (part === 'Homework' || part === 'Guidance') return <BrushRevealWord key={offset} word={part} offset={offset} />
+              if (part === 'Invisible') return <BrushRevealWord key={offset} word={part} offset={offset} />
               return (
                 <span className="hero-title-word" aria-hidden="true" key={offset}>
                   {Array.from(part, (character, index) => (
