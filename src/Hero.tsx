@@ -7,7 +7,6 @@ import { AuthModal, type AuthMode } from './components/AuthModal'
 import { Navbar } from './components/Navbar'
 import { BrandMark } from './components/BrandMark'
 import { BrushRevealWord } from './components/BrushRevealWord'
-import { HeroOverlayPreview } from './components/HeroOverlayPreview'
 import { ProductVisual } from './components/ProductVisual'
 import { PricingContent } from './components/PricingContent'
 import { DownloadLinkForm } from './components/DownloadLinkForm'
@@ -50,7 +49,6 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
   const [showOnboarding, setShowOnboarding] = useState(localOnboardingPreview)
   const [onboardingPreview, setOnboardingPreview] = useState(localOnboardingPreview)
   const landingPageRef = useRef<HTMLDivElement>(null)
-  const demoVideoRef = useRef<HTMLVideoElement>(null)
   const showDownloadInstructions = (event: React.MouseEvent<HTMLAnchorElement>, platform: 'windows' | 'mac') => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 
@@ -58,12 +56,6 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
     window.setTimeout(() => {
       navigate(`/download?platform=${platform}`, { state: { downloadRequested: platform } })
     }, 0)
-  }
-  const replayDemoVideo = () => {
-    const video = demoVideoRef.current
-    if (!video) return
-    video.currentTime = 0
-    void video.play().catch(() => undefined)
   }
 
   const cycleWords = ['study smarter', 'understand homework', 'review class notes', 'work through code']
@@ -405,19 +397,18 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
         <section id="homework-demo" className="demo-container-wrapper" aria-label="Solvely demo video">
           <div className="hero-homework-demo">
             <video
-              ref={demoVideoRef}
               id="homework-demo-video"
               className="demo-video"
               aria-label="Solvely product demo"
               width={1920}
-              height={1080}
+              height={1004}
               autoPlay
               muted
               playsInline
+              loop
             >
-              <source src="/hero-demo.mp4" type="video/mp4" />
+              <source src="/hero-demo.mp4?v=2" type="video/mp4" />
             </video>
-            <HeroOverlayPreview videoRef={demoVideoRef} onReplay={replayDemoVideo} />
           </div>
         </section>
       </section>
