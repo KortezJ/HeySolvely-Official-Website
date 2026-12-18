@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { useSearchParams } from 'react-router-dom'
 import { AuthModal, type AuthMode } from './components/AuthModal'
+import { BrandMark } from './components/BrandMark'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 type HandoffState = 'ready' | 'returning' | 'closed' | 'error'
@@ -171,6 +172,7 @@ export function DesktopAuthPage() {
       ) : null}
 
       <section className="desktop-auth-page__content">
+        <BrandMark className="desktop-auth-brand-mark" />
         <h1>
           {state === 'returning'
             ? 'Opening HeySolvely'

@@ -1,4 +1,5 @@
 import './ProductVisual.css'
+import { BrandMark } from './BrandMark'
 
 type VisualKind = 'capture' | 'explanation' | 'workspace' | 'transcription' | 'screen' | 'focus'
 
@@ -59,7 +60,7 @@ export function ProductVisual({ kind }: { kind: VisualKind }) {
     </div>}
     {kind === 'focus' && <div className="pv-focus-scene">
       <div className="pv-focus-window"><WindowBar label="Workspace" /><span className="pv-line" /><span className="pv-line pv-line-short" /></div>
-      <div className="pv-focus-overlay"><VisualIcon name="spark" /><span>HeySolvely</span></div>
+      <div className="pv-focus-overlay"><BrandMark /><span>HeySolvely</span></div>
       <div className="pv-focus-cursor"><VisualIcon name="cursor" /></div>
     </div>}
   </div>

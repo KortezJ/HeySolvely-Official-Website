@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import { BrandMark } from './BrandMark'
 
 export type AuthMode = 'sign-in' | 'sign-up'
 
@@ -219,7 +220,7 @@ export function AuthModal({ mode, onClose, onModeChange, redirectTo, onAuthentic
     >
       <div ref={contentRef} className="auth-modal-content" inert={isClosing}>
         <div className="auth-modal-header">
-          <p className="auth-brand">HeySolvely</p>
+          <p className="auth-brand"><BrandMark />HeySolvely</p>
           <h2 id="auth-modal-title">{isSignUp ? 'Create an account' : 'Welcome back'}</h2>
           <p id="auth-modal-description" className="auth-description">
             {isSignUp ? 'Sign up to get started with HeySolvely.' : 'Sign in to continue to HeySolvely.'}

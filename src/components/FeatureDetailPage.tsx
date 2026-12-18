@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { AuthModal, type AuthMode } from './AuthModal'
 import { Navbar } from './Navbar'
+import { BrandMark } from './BrandMark'
 import { supabase } from '../lib/supabase'
 import './FeatureDetailPage.css'
 
@@ -244,7 +245,7 @@ export function FeatureDetailPage({ feature }: { feature: FeaturePageContent }) 
       </main>
 
       <footer className="search-landing-width search-landing-footer">
-        <a href="/" className="feature-detail-footer-brand">HeySolvely</a>
+        <a href="/" className="feature-detail-footer-brand"><BrandMark />HeySolvely</a>
         <nav aria-label="Feature page footer navigation">
           <a href="/features/instant-capture">Features</a>
           <a href="/features/undetectability">Undetectability</a>

@@ -1,5 +1,6 @@
 import { comparisons, type Comparison } from '../lib/comparisons'
 import { Navbar } from './Navbar'
+import { BrandMark } from './BrandMark'
 import './ComparisonPage.css'
 
 function ComparisonHeader() {
@@ -11,7 +12,7 @@ function ComparisonHeader() {
 function ComparisonFooter() {
   return (
     <footer className="search-landing-width search-landing-footer">
-      <a href="/">HeySolvely</a>
+      <a href="/" className="comparison-footer-brand"><BrandMark />HeySolvely</a>
       <span>Study smarter with clear, step-by-step help.</span>
       <a href="/pricing">View pricing</a>
     </footer>

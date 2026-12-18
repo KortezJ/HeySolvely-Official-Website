@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 're
 import type { Session } from '@supabase/supabase-js'
 import type { AuthMode } from './AuthModal'
 import { MAC_DOWNLOAD_URL } from '../lib/desktopDownload'
+import { BrandMark } from './BrandMark'
 
 type Device = 'windows' | 'mac'
 
@@ -142,7 +143,7 @@ export function DownloadLinkForm({ authReady = true, onAuthRequest, session }: D
       >
         <div className="auth-modal-content">
           <div className="auth-modal-header">
-            <p className="auth-brand">HeySolvely</p>
+            <p className="auth-brand"><BrandMark />HeySolvely</p>
             <h2 id="download-link-modal-title">Solvely is a desktop app</h2>
             <p id="download-link-modal-description" className="auth-description">
               Send the download link to your email and open HeySolvely on your computer.

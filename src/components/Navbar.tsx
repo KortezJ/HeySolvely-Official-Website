@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import type { AuthMode } from './AuthModal'
+import { BrandMark } from './BrandMark'
 
 import { examDirectory, examGroups, prepPath } from '../lib/examDirectory'
 
@@ -298,7 +299,7 @@ export function Navbar({
             <div className="shotbase-nav-main-row">
               {/* Brand Logo */}
               <a href="/" className="shotbase-brand-link" aria-label="Solvely home" onClick={handleLinkClick}>
-                <img className="shotbase-brand-mark" src="/solvely-mark.png" alt="" width={26} height={29} />
+                <BrandMark />
                 <span className="shotbase-brand-text">Solvely</span>
               </a>
 
@@ -460,7 +461,7 @@ export function Navbar({
         <div className="shotbase-nav-surface mobile">
           <div className="shotbase-nav-main-row mobile">
             <a href="/" className="shotbase-brand-link" aria-label="Solvely home" onClick={handleLinkClick}>
-              <img className="shotbase-brand-mark" src="/solvely-mark.png" alt="" width={26} height={29} />
+              <BrandMark />
               <span className="shotbase-brand-text">Solvely</span>
             </a>
 

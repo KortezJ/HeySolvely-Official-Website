@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { AuthModal, type AuthMode } from './components/AuthModal'
+import { BrandMark } from './components/BrandMark'
 import { RewardWave } from './components/RewardWave'
 import {
   FREE_STARTER_USES,
@@ -186,7 +187,7 @@ export function OnboardingPage() {
         <section className="auth-modal onboarding-card onboarding-auth-card">
           <div className="auth-modal-content">
             <div className="auth-modal-header">
-              <p className="auth-brand">HeySolvely</p>
+              <p className="auth-brand"><BrandMark />HeySolvely</p>
               <h1>Finish setting up your account</h1>
               <p className="auth-description">Sign in or create an account to personalize your first study session.</p>
             </div>
@@ -236,7 +237,7 @@ export function OnboardingPage() {
         <section className="auth-modal onboarding-card onboarding-auth-card">
           <div className="auth-modal-content">
             <div className="auth-modal-header">
-              <p className="auth-brand">HeySolvely</p>
+              <p className="auth-brand"><BrandMark />HeySolvely</p>
               <h1>We couldn’t load your setup</h1>
               <p className="auth-description">{errorMessage || 'Please try again.'}</p>
             </div>

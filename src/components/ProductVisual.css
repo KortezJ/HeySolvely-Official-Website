@@ -76,6 +76,7 @@
 .pv-focus-window { position: absolute; inset: 5px 24px 10px 0; }
 .pv-focus-window > .pv-line { margin-left: 15px; margin-right: 15px; }
 .pv-focus-overlay { position: absolute; right: 0; top: 48px; display: flex; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid #44566e; border-radius: 11px; background: #17212f; color: #a4d7ff; box-shadow: 0 7px 18px rgb(38 48 72 / 20%); font-size: 11px; font-weight: 650; }
+.pv-focus-overlay .heysolvely-brand-mark { width: 16px; height: 16px; padding: 3px; border-radius: 5px; box-shadow: none; }
 .pv-focus-cursor { position: absolute; right: 5px; bottom: 4px; color: #177dc4; filter: drop-shadow(0 2px 2px #fff); }
 .pv-focus-cursor svg { width: 25px; height: 25px; fill: #dff2ff; }
 

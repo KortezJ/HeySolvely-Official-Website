@@ -4,6 +4,7 @@ import AppleIcon from './AppleIcon'
 import Microsoft from './MicrosoftIcon'
 import { AuthModal, type AuthMode } from './components/AuthModal'
 import { Navbar } from './components/Navbar'
+import { BrandMark } from './components/BrandMark'
 import { BrushRevealWord } from './components/BrushRevealWord'
 import { HeroOverlayPreview } from './components/HeroOverlayPreview'
 import { ProductVisual } from './components/ProductVisual'
@@ -726,6 +727,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             {/* Left Brand Column */}
             <div className="cluely-footer-brand">
               <a href="/" className="brand-logo footer-logo" aria-label="HeySolvely home">
+                <BrandMark />
                 <span><span>Hey</span><span className="wl-brand-name-accent">Solvely</span></span>
               </a>
             </div>

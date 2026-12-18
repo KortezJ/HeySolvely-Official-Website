@@ -183,12 +183,25 @@ button, input, select, textarea {
   justify-self: start;
 }
 
-.shotbase-brand-mark {
+.heysolvely-brand-mark {
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #167fc2 0%, #2d9fe8 58%, #52c5f4 100%);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.28);
+}
+
+.heysolvely-brand-mark img {
   display: block;
-  height: 29px;
-  width: auto;
-  flex-shrink: 0;
-  user-select: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .shotbase-brand-text {
@@ -2923,6 +2936,13 @@ button, input, select, textarea {
   color: #0f172a;
 }
 
+.footer-logo .heysolvely-brand-mark {
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  border-radius: 11px;
+}
+
 .cluely-footer-tagline {
   font-family: var(--font-body);
   font-size: var(--fs-small);
@@ -3152,9 +3172,43 @@ button, input, select, textarea {
 }
 
 .auth-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   margin-bottom: 0.45rem;
   font-size: 0.9rem;
   font-weight: 650;
+}
+
+.auth-brand .heysolvely-brand-mark {
+  width: 25px;
+  height: 25px;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.desktop-auth-brand-mark {
+  width: 42px;
+  height: 42px;
+  padding: 7px;
+  margin: 0 auto 1rem;
+  border-radius: 13px;
+}
+
+.feature-detail-footer-brand,
+.comparison-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.feature-detail-footer-brand .heysolvely-brand-mark,
+.comparison-footer-brand .heysolvely-brand-mark {
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 8px;
 }
 
 .auth-modal h2 {
