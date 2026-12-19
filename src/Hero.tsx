@@ -7,7 +7,6 @@ import { AuthModal, type AuthMode } from './components/AuthModal'
 import { Navbar } from './components/Navbar'
 import { BrandMark } from './components/BrandMark'
 import { BrushRevealWord } from './components/BrushRevealWord'
-import { ProductVisual } from './components/ProductVisual'
 import { PricingContent } from './components/PricingContent'
 import { DownloadLinkForm } from './components/DownloadLinkForm'
 import { EmbeddedOnboarding } from './components/EmbeddedOnboarding'
@@ -429,30 +428,9 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           </div>
 
           <div className="bento-grid">
-            <div className="bento-card bento-card-half showcase-card" data-scroll-reveal="">
-              <div className="showcase-card-copy">
-                <h3>Capture what’s on screen</h3>
-                <p>Bring a question into focus without rewriting it.</p>
-              </div>
-              <ProductVisual kind="capture" />
-            </div>
-
-            <div className="bento-card bento-card-half showcase-card" data-scroll-reveal="">
-              <div className="showcase-card-copy">
-                <h3>Understand each step</h3>
-                <p>Follow a clear explanation of the reasoning.</p>
-              </div>
-              <ProductVisual kind="explanation" />
-            </div>
-
-            <div className="bento-card bento-card-full showcase-card" data-scroll-reveal="">
-              <div className="showcase-card-copy">
-                <h3>Help where you work</h3>
-                <p>Keep the assistant close while your workspace stays in view.</p>
-                <a className="how-step-link" href="/features/undetectability">Explore Undetectability</a>
-              </div>
-              <ProductVisual kind="workspace" />
-            </div>
+            <div className="bento-card bento-card-half showcase-card" data-scroll-reveal="" aria-hidden="true" />
+            <div className="bento-card bento-card-half showcase-card" data-scroll-reveal="" aria-hidden="true" />
+            <div className="bento-card bento-card-full showcase-card" data-scroll-reveal="" aria-hidden="true" />
           </div>
         </div>
       </section>
@@ -489,9 +467,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <div className="how-it-works-grid">
             {/* Step 1 */}
             <div className="how-step-item" data-scroll-reveal="">
-              <div className="how-step-box">
-                <ProductVisual kind="transcription" />
-              </div>
+              <div className="how-step-box" aria-hidden="true" />
               <div className="how-step-meta">
                 <h3 className="how-step-title">Transcription Mode</h3>
                 <p className="how-step-desc">
@@ -502,9 +478,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
 
             {/* Step 2 */}
             <div className="how-step-item" data-scroll-reveal="">
-              <div className="how-step-box">
-                <ProductVisual kind="screen" />
-              </div>
+              <div className="how-step-box" aria-hidden="true" />
               <div className="how-step-meta">
                 <h3 className="how-step-title">Live Screen Help</h3>
                 <p className="how-step-desc">
@@ -515,9 +489,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
 
             {/* Step 3 */}
             <div className="how-step-item" data-scroll-reveal="">
-              <div className="how-step-box">
-                <ProductVisual kind="focus" />
-              </div>
+              <div className="how-step-box" aria-hidden="true" />
               <div className="how-step-meta" id="undetectability">
                 <h3 className="how-step-title">Undetectability</h3>
                 <p className="how-step-desc">
