@@ -1,3 +1,4 @@
+import { ScreenHelpAnimation, TranscriptionAnimation } from './components/FeatureAnimations'
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
@@ -57,9 +58,6 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
     }, 0)
   }
 
-  const cycleWords = ['study smarter', 'understand homework', 'review class notes', 'work through code']
-  const [wordIndex, setWordIndex] = useState(0)
-  const [isFading, setIsFading] = useState(false)
 
   // School logos are individual peelable stickers, matching the Framer reference.
   const schoolStickers = [
@@ -115,20 +113,6 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
       isMounted = false
       authListener.subscription.unsubscribe()
     }
-  }, [showPricing])
-
-  useEffect(() => {
-    if (showPricing) return
-
-    const interval = setInterval(() => {
-      setIsFading(true)
-      setTimeout(() => {
-        setWordIndex((prev) => (prev + 1) % cycleWords.length)
-        setIsFading(false)
-      }, 300) // fade-out transition duration
-    }, 2400) // time between word changes
-
-    return () => clearInterval(interval)
   }, [showPricing])
 
   useEffect(() => {
@@ -418,19 +402,35 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           {/* Section Header directly above the container */}
           <div className="product-header" data-scroll-reveal="">
             <h2 className="product-title">
-              <span className="product-title-static">How Solvely helps you </span>
-              <span className="cycle-word-wrapper">
-                <span className={`cycle-word ${isFading ? 'fading' : ''}`}>
-                  {cycleWords[wordIndex]}
-                </span>
-              </span>
+              How Solvely helps you study smarter
             </h2>
           </div>
 
           <div className="bento-grid">
-            <div className="bento-card bento-card-half showcase-card" data-scroll-reveal="" aria-hidden="true" />
-            <div className="bento-card bento-card-half showcase-card" data-scroll-reveal="" aria-hidden="true" />
-            <div className="bento-card bento-card-full showcase-card" data-scroll-reveal="" aria-hidden="true" />
+            <div className="bento-card bento-card-half showcase-card" data-scroll-reveal="">
+              <div className="bento-card-copy">
+                <h3>Solvely <span className="bento-card-accent">listens</span> while you learn</h3>
+                <p>Turn lectures and study sessions into organized notes you can revisit later.</p>
+              </div>
+              <TranscriptionAnimation />
+            </div>
+            <div className="bento-card bento-card-half showcase-card" data-scroll-reveal="">
+              <div className="bento-card-copy">
+                <h3>Solvely <span className="bento-card-accent">helps</span> when you’re stuck</h3>
+                <p>Press {downloadPlatform === 'mac' ? '⌘ + Enter' : downloadPlatform === 'windows' ? 'Ctrl + Enter' : '⌘ + Enter on Mac or Ctrl + Enter on Windows'} for a clear explanation. Shortcut can be customized in settings.</p>
+              </div>
+              <ScreenHelpAnimation />
+            </div>
+            <div className="bento-card bento-card-half showcase-card privacy-feature-card" data-scroll-reveal="">
+              <div className="bento-card-copy">
+                <h3>Solvely stays <span className="bento-card-accent">out of sight</span></h3>
+                <p>The overlay is designed to stay out of screen shares and recordings while you work.</p>
+              </div>
+              <div className="privacy-feature-visual" aria-hidden="true">
+                <div className="privacy-feature-window"><span className="privacy-feature-label">YOUR SCREEN</span><div className="privacy-feature-lines"><i /><i /><i /></div><div className="privacy-feature-overlay"><strong>Solvely</strong><span>Here when you need help.</span></div></div>
+                <div className="privacy-feature-window shared"><span className="privacy-feature-label">SHARED SCREEN</span><div className="privacy-feature-lines"><i /><i /><i /></div></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -455,7 +455,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
       */}
 
       {/* How does it work (Step 1, 2, 3) Section */}
-      <section id="how-it-works" className="how-it-works-section">
+      <section id="how-it-works" className="how-it-works-section" hidden>
         <div className="how-it-works-container">
           <div className="how-it-works-header" data-scroll-reveal="">
             <h2 className="how-it-works-title">
@@ -467,7 +467,9 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           <div className="how-it-works-grid">
             {/* Step 1 */}
             <div className="how-step-item" data-scroll-reveal="">
-              <div className="how-step-box" aria-hidden="true" />
+              <div className="how-step-box how-step-transcript">
+                <img src="/transcript-preview.png" alt="HeySolvely transcribing a video in the overlay" />
+              </div>
               <div className="how-step-meta">
                 <h3 className="how-step-title">Transcription Mode</h3>
                 <p className="how-step-desc">
@@ -478,7 +480,13 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
 
             {/* Step 2 */}
             <div className="how-step-item" data-scroll-reveal="">
-              <div className="how-step-box" aria-hidden="true" />
+              <div className="how-step-box" aria-hidden="true">
+                <div className="demo-panel screen-demo">
+                  <div className="demo-panel-header"><span>Practice question</span><span>•••</span></div>
+                  <p className="demo-question">What is the derivative of x²?</p>
+                  <div className="demo-answer"><span className="demo-label">SOLVELY</span><strong>Let’s work through it.</strong><p>Using the power rule, bring the exponent down and subtract one.</p><b>f′(x) = 2x</b></div>
+                </div>
+              </div>
               <div className="how-step-meta">
                 <h3 className="how-step-title">Live Screen Help</h3>
                 <p className="how-step-desc">
@@ -489,13 +497,17 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
 
             {/* Step 3 */}
             <div className="how-step-item" data-scroll-reveal="">
-              <div className="how-step-box" aria-hidden="true" />
+              <div className="how-step-box" aria-hidden="true">
+                <div className="privacy-demo">
+                  <div className="privacy-view"><span className="privacy-label">YOUR VIEW</span><div className="privacy-window"><div className="demo-panel-header"><span>Study session</span><span>•••</span></div><div className="privacy-lines"><i /><i /><i /></div><div className="privacy-assistant"><strong>Solvely</strong><span>Let’s break it down.</span></div></div></div>
+                  <div className="privacy-view"><span className="privacy-label">SHARED SCREEN</span><div className="privacy-window"><div className="demo-panel-header"><span>Study session</span><span>•••</span></div><div className="privacy-lines"><i /><i /><i /></div></div></div>
+                </div>
+              </div>
               <div className="how-step-meta" id="undetectability">
                 <h3 className="how-step-title">Undetectability</h3>
                 <p className="how-step-desc">
                   Solvely stays quiet and out of the way on your screen, keeping your workflow private while you focus on learning and getting things done.
                 </p>
-                <a className="how-step-link" href="/features/undetectability">Learn about Undetectability</a>
               </div>
             </div>
           </div>
@@ -716,7 +728,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
                 <ul className="cluely-link-list">
                   <li><a href="/" className="cluely-link">Overview</a></li>
                   <li><a href="/#features" className="cluely-link">Features</a></li>
-                  <li><a href="/#how-it-works" className="cluely-link">How it helps</a></li>
+                  <li><a href="/#features" className="cluely-link">How it helps</a></li>
                   <li><a href="/pricing" className="cluely-link">Pricing</a></li>
                 </ul>
               </div>

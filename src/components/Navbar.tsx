@@ -39,6 +39,13 @@ export function Navbar({
   onSignOut,
   onAuthClick
 }: NavbarProps) {
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 48)
+  useEffect(() => {
+    const updateScrollState = () => setIsScrolled(window.scrollY > 48)
+    window.addEventListener('scroll', updateScrollState, { passive: true })
+    return () => window.removeEventListener('scroll', updateScrollState)
+  }, [])
+
   const [openMenu, setOpenMenu] = useState<NavMenu | null>(null)
   const navRef = useRef<HTMLElement>(null)
   const prepTriggerRef = useRef<HTMLButtonElement>(null)
@@ -288,7 +295,7 @@ export function Navbar({
   )
 
   return (
-    <header className="shotbase-nav-header" role="banner">
+    <header className={`shotbase-nav-header${isScrolled ? ' is-scrolled' : ''}`} role="banner">
       {/* Desktop Navigation */}
       <div
         className="shotbase-desktop-nav"
@@ -313,6 +320,9 @@ export function Navbar({
                   if (!event.currentTarget.contains(event.relatedTarget)) handleMouseLeave()
                 }}
               >
+                {openMenu && (
+                  <span className="shotbase-dropdown-bridge" aria-hidden="true" onMouseEnter={clearCloseTimeout} onMouseLeave={handleMouseLeave} />
+                )}
                 <span
                   className="shotbase-nav-highlight"
                   aria-hidden="true"
@@ -446,7 +456,7 @@ export function Navbar({
                       onAuthClick('sign-in')
                     }}
                   >
-                    Log in
+                    Sign in
                   </button>
                 )}
 
@@ -549,7 +559,7 @@ export function Navbar({
                         onAuthClick('sign-in')
                       }}
                     >
-                      Log in
+                      Sign in
                     </button>
                   )}
 

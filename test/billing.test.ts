@@ -73,6 +73,7 @@ test('desktop access requires an active subscription with a paid invoice', async
     const url = new URL(input instanceof Request ? input.url : input)
     switch (url.pathname) {
       case '/auth/v1/user': return Response.json(user)
+      case '/rest/v1/pro_test_access_grants': return Response.json(null)
       case '/v1/customers/search': return stripeList([customer])
       case `/v1/customers/${customerId}`: return Response.json(customer)
       case '/v1/subscriptions':

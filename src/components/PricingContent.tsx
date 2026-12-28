@@ -9,10 +9,10 @@ const billingOptions = [
 ] as const
 type BillingOption = typeof billingOptions[number]['value']
 const includedFeatures = [
-  'Homework help for math, science, coding, and more',
-  'On-screen help with notes, research, and other material',
-  'Step-by-step explanations that show the work',
-  'Real-time lecture transcription and organized notes',
+  'Help with math, science, coding, and more',
+  'Help with notes and research',
+  'Step-by-step explanations',
+  'Live lecture transcripts and notes',
 ]
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 const formatPrice = (cents: number) => dollars.format(cents / 100)
@@ -20,8 +20,6 @@ const formatPrice = (cents: number) => dollars.format(cents / 100)
 export function PricingContent({ accessToken, onSignIn }: { accessToken?: string; onSignIn: () => void }) {
   const [billing, setBilling] = useState<BillingOption>('monthly')
   const [pendingPlan, setPendingPlan] = useState<BillingPlanId | null>(null)
-  const [portalPending, setPortalPending] = useState(false)
-  const [portalError, setPortalError] = useState('')
   const [checkoutError, setCheckoutError] = useState<{ plan: BillingPlanId; message: string } | null>(null)
   const returnedFromCheckout = new URLSearchParams(window.location.search).get('checkout') === 'returned'
   const plans = [
@@ -62,33 +60,6 @@ export function PricingContent({ accessToken, onSignIn }: { accessToken?: string
     }
   }
 
-  async function manageBilling() {
-    if (!accessToken) {
-      onSignIn()
-      return
-    }
-    setPortalPending(true)
-    setPortalError('')
-    try {
-      const response = await fetch('/api/billing-portal', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${accessToken}` },
-      })
-      const result = await response.json()
-      if (!response.ok) {
-        setPortalError(result.error || 'Billing management is temporarily unavailable.')
-        return
-      }
-      const url = new URL(result.url)
-      if (url.origin !== 'https://billing.stripe.com') throw new Error('Unexpected billing portal destination')
-      window.location.assign(url)
-    } catch {
-      setPortalError('Could not open billing management. Please try again.')
-    } finally {
-      setPortalPending(false)
-    }
-  }
-
   return (
     <main id="pricing" className="hero-section pricing-hero">
       <div className="hero-content">
@@ -97,7 +68,7 @@ export function PricingContent({ accessToken, onSignIn }: { accessToken?: string
           <BrushRevealWord word="Solvely" offset={0} />
           <span className="hero-title-word" aria-hidden="true"> plan</span>
         </h1>
-        <p className="hero-subtitle">Start with homework help and step-by-step explanations. Solvely can also help you understand notes, research, code, and other material on your screen, with real-time lecture support for your study sessions.</p>
+        <p className="hero-subtitle">Get homework help, clear explanations, and lecture notes in one place.</p>
         <fieldset className="pricing-billing-toggle pricing-billing-toggle--hero" aria-label="Billing period">
           <legend>Billing period</legend>
           {billingOptions.map((option) => (
@@ -169,14 +140,7 @@ export function PricingContent({ accessToken, onSignIn }: { accessToken?: string
         })}
       </div>
 
-      <div className="pricing-portal-action">
-        <h2>Already subscribed?</h2>
-        <p>Manage your payment method, invoices, or subscription renewal.</p>
-        <button className="download-link pricing-subscribe" type="button" disabled={portalPending} onClick={() => void manageBilling()}>
-          {portalPending ? 'Opening billing…' : 'Manage subscription'}
-        </button>
-        {portalError && <p role="status">{portalError}</p>}
-      </div>
+
 
     </main>
   )

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Hero } from './Hero'
+import { ReferralPage } from './components/ReferralPage'
 import { DownloadPage } from './DownloadPage'
 import { DesktopAuthPage } from './DesktopAuthPage'
 import { LegacyDesktopAuthPage } from './LegacyDesktopAuthPage'
@@ -198,6 +199,7 @@ function App() {
     && new URLSearchParams(search).get('test') === '1'
   let page = <Hero />
   if (onboardingPreviewRoute) page = <Hero />
+  else if (path === '/refer') page = <ReferralPage />
   else if (path === '/refund-request') page = <RefundRequestPage />
   else if (path === '/support/usage') page = <UsageReviewPage />
   else if (path === '/download') page = <DownloadPage />
