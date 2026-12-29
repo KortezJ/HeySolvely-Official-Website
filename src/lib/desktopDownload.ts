@@ -1,6 +1,4 @@
-export const DESKTOP_DOWNLOAD_URL =
-  'https://github.com/KortezJ/HeySolvely-Desktop/releases/download/latest/HeySolvely-Setup.exe'
+import { DEFAULT_MAC_DOWNLOAD_URL, DESKTOP_DOWNLOAD_URL } from './desktopDownloadDefaults.ts'
 
-export const MAC_DOWNLOAD_URL =
-  import.meta.env.VITE_MAC_DOWNLOAD_URL?.trim() ||
-  'https://github.com/KortezJ/HeySolvely-Desktop/releases/download/latest/HeySolvely-macOS.dmg'
+export { DESKTOP_DOWNLOAD_URL }
+export const MAC_DOWNLOAD_URL = import.meta.env.VITE_MAC_DOWNLOAD_URL?.trim() || DEFAULT_MAC_DOWNLOAD_URL

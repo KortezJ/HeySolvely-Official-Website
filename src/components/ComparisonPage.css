@@ -1,217 +1,44 @@
-.comparison-index-hero {
-  display: grid;
-  justify-items: center;
-  gap: 1rem;
-  text-align: center;
-}
-
-.comparison-index-hero > p,
-.comparison-detail-hero > p {
-  max-width: 61ch;
-  color: var(--landing-muted);
-  font-size: clamp(1rem, 1.7vw, 1.2rem);
-  line-height: 1.65;
-}
-
-.comparison-index-grid,
-.comparison-fit-grid,
-.comparison-two-column {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.75rem, 2vw, 1.3rem);
-}
-
-.comparison-index-card,
-.comparison-fit-grid article,
-.comparison-two-column article {
-  min-width: 0;
-  padding: clamp(1.2rem, 3vw, 2rem);
-  border: 1px solid var(--landing-line);
-  border-radius: 20px;
-  background: #fff;
-}
-
-.comparison-index-card {
-  display: grid;
-  align-content: start;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 0.55rem;
-  color: inherit;
-  background: linear-gradient(135deg, #f1f9ff, #fff 85%);
-  text-decoration: none;
-}
-
-.comparison-index-card:hover {
-  border-color: #83b8da;
-  box-shadow: 0 12px 24px -18px rgb(15 66 106 / 0.45);
-}
-
-.comparison-index-card h2,
-.comparison-fit-grid h2,
-.comparison-two-column h2,
-.comparison-section-heading h2 {
-  font: 600 clamp(1.35rem, 2.7vw, 2.15rem)/1.16 var(--font-heading);
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-.comparison-index-card p,
-.comparison-fit-grid p,
-.comparison-two-column li,
-.comparison-faqs details p {
-  color: var(--landing-muted);
-  line-height: 1.6;
-}
-
-.comparison-card-kicker,
-.comparison-card-link,
-.comparison-breadcrumb {
-  color: var(--landing-accent);
-  font-size: 0.87rem;
-  font-weight: 650;
-}
-
-.comparison-card-link {
-  margin-top: 0.85rem;
-}
-
-.comparison-detail-hero {
-  display: grid;
-  justify-items: start;
-  gap: 1rem;
-}
-
-.comparison-breadcrumb {
-  text-decoration: none;
-}
-
-.comparison-breadcrumb:hover {
-  text-decoration: underline;
-}
-
-.comparison-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.25rem;
-}
-
-.comparison-fit-grid article:first-child {
-  background: var(--landing-panel);
-}
-
-.comparison-fit-grid p {
-  margin-top: 0.65rem;
-}
-
-.comparison-section {
-  padding-top: clamp(2.75rem, 6vw, 5rem);
-  scroll-margin-top: 2rem;
-}
-
-.comparison-section-heading {
-  margin-bottom: 1.15rem;
-}
-
-.comparison-table-wrap {
-  overflow: hidden;
+.seo-table-wrap {
+  overflow-x: auto;
+  margin-top: 1.5rem;
   border: 1px solid var(--landing-line);
   border-radius: 16px;
 }
 
-.comparison-table {
+.seo-table {
   width: 100%;
-  table-layout: fixed;
+  min-width: 36rem;
   border-collapse: collapse;
   text-align: left;
 }
 
-.comparison-table th,
-.comparison-table td {
-  padding: clamp(0.65rem, 2vw, 1.2rem);
+.seo-table th,
+.seo-table td {
+  padding: clamp(0.75rem, 2vw, 1.25rem);
   border-bottom: 1px solid var(--landing-line);
-  overflow-wrap: anywhere;
+  line-height: 1.55;
   vertical-align: top;
-  font-size: 0.92rem;
-  line-height: 1.48;
 }
 
-.comparison-table thead th {
-  background: #f1f5f9;
+.seo-table thead th,
+.seo-table tbody th {
+  background: var(--landing-panel);
 }
 
-.comparison-table thead th:first-child {
-  width: 23%;
-}
-
-.comparison-table thead th:nth-child(2) {
-  background: #e4f2fc;
-}
-
-.comparison-table tbody td:nth-child(2) {
-  background: #f4faff;
-}
-
-.comparison-table tbody td {
+.seo-table td {
   color: var(--landing-muted);
 }
 
-.comparison-table tbody tr:last-child > * {
+.seo-table tbody tr:last-child > * {
   border-bottom: 0;
 }
 
-.comparison-two-column ul {
-  display: grid;
-  gap: 0.7rem;
+.seo-source {
   margin-top: 1rem;
-  padding-inline-start: 1.15rem;
+  font-size: 0.9rem;
 }
 
-.comparison-footnote,
-.comparison-source {
-  margin-top: 1rem;
-  color: var(--landing-muted);
-  font-size: 0.85rem;
-  line-height: 1.55;
-}
-
-.comparison-source a {
+.seo-source a,
+.seo-example-grid h3 a {
   color: var(--landing-accent);
-}
-
-.comparison-faqs {
-  border-block: 1px solid var(--landing-line);
-}
-
-.comparison-faqs details + details {
-  border-top: 1px solid var(--landing-line);
-}
-
-.comparison-faqs summary {
-  padding-block: 1rem;
-  cursor: pointer;
-  font-weight: 650;
-}
-
-.comparison-faqs details p {
-  max-width: 72ch;
-  padding-bottom: 1rem;
-}
-
-@media (max-width: 42rem) {
-  .comparison-index-grid,
-  .comparison-fit-grid,
-  .comparison-two-column {
-    grid-template-columns: 1fr;
-  }
-
-  .comparison-table th,
-  .comparison-table td {
-    padding: 0.65rem 0.4rem;
-    font-size: 0.81rem;
-  }
-
-  .comparison-table thead th:first-child {
-    width: 26%;
-  }
 }

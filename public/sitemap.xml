@@ -4,6 +4,9 @@
     <loc>https://www.heysolvely.com/</loc>
   </url>
   <url>
+    <loc>https://www.heysolvely.com/download</loc>
+  </url>
+  <url>
     <loc>https://www.heysolvely.com/pricing</loc>
     <lastmod>2026-12-11</lastmod>
   </url>
@@ -30,6 +33,18 @@
   <url>
     <loc>https://www.heysolvely.com/features/universal-helper</loc>
     <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://www.heysolvely.com/features/lecture-transcription</loc>
+  </url>
+  <url>
+    <loc>https://www.heysolvely.com/features/reference-files</loc>
+  </url>
+  <url>
+    <loc>https://www.heysolvely.com/ai-math-tutor</loc>
+  </url>
+  <url>
+    <loc>https://www.heysolvely.com/ai-coding-tutor</loc>
   </url>
   <url>
     <loc>https://www.heysolvely.com/compare</loc>

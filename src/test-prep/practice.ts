@@ -1,3 +1,5 @@
+import '../lib/seoNavbarBehavior'
+
 for (const question of document.querySelectorAll<HTMLFieldSetElement>('fieldset[data-answer]')) {
   question.addEventListener('change', event => {
     if (!(event.target instanceof HTMLInputElement)) return

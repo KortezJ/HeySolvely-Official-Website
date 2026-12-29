@@ -221,3 +221,26 @@
   .download-guide-support { align-items: flex-start; flex-direction: column; }
   .download-guide-support-button { width: 100%; }
 }
+
+.download-guide-page .download-guide-main {
+  padding-top: clamp(7rem, 11vw, 9rem);
+  padding-bottom: 0;
+}
+.download-guide-page .seo-section {
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+.download-guide-page .seo-related h2,
+.download-guide-page .seo-faq h2 {
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+}
+.download-guide-page .download-guide-card {
+  scroll-margin-top: 5rem;
+}
+.download-guide-page .search-landing-footer {
+  width: min(1080px, calc(100% - 40px));
+}
+.download-guide-back {
+  display: flex;
+  color: var(--landing-muted);
+}
+.download-guide-back a { font-size: inherit; }

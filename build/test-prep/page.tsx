@@ -2,6 +2,7 @@ import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { examDirectory, examGroups, prepPath, type ExamSlug } from '../../src/lib/examDirectory.ts'
 import { SITE_URL } from '../../src/lib/siteUrl.ts'
+import { SeoNavbar } from '../../src/components/SeoNavbar.tsx'
 import { guides } from './guides.ts'
 
 const hubTitle = 'Free test prep guides and practice questions'
@@ -52,7 +53,7 @@ function ExamGuide({ slug }: { slug: ExamSlug }) {
           </section>)}
         </section>
         <section id="study-plan"><h2>{guide.planTitle}</h2><ol className="plan">{guide.plan.map(([step, body]) => <li key={step}><h3>{step}</h3><p>{body}</p></li>)}</ol></section>
-        <section id="resources"><h2>Official {exam.name} resources</h2><p>Solvely wrote the practice questions above. Use these official materials to continue preparing.</p><ul>{guide.sources.map(([name, url]) => <li key={url}><a href={url}>{name} <span aria-hidden="true">↗</span></a></li>)}</ul></section>
+        <section id="resources"><h2>Official {exam.name} resources</h2><p>HeySolvely wrote the practice questions above. Use these official materials to continue preparing.</p><ul>{guide.sources.map(([name, url]) => <li key={url}><a href={url}>{name} <span aria-hidden="true">↗</span></a></li>)}</ul></section>
         <nav className="related" aria-label="Related exam guides"><strong>More exam guides</strong>{guide.related.map(other => <a key={other} href={prepPath(other)}>{examDirectory.find(entry => entry.slug === other)!.name} prep <span aria-hidden="true">→</span></a>)}</nav>
       </article>
     </div>
@@ -63,7 +64,7 @@ export function renderPrep(template: string, slug?: ExamSlug) {
   const guide = slug && guides[slug]
   const entry = examDirectory.find(exam => exam.slug === slug)
   const name = entry?.name
-  const title = (guide ? guide.title : hubTitle) + ' | Solvely'
+  const title = (guide ? guide.title : hubTitle) + ' | HeySolvely'
   const description = entry ? `${entry.name} prep with worked answers. ${entry.summary}` : hubIntro
   const url = SITE_URL + prepPath(slug)
   const crumbs = [{ name: 'Home', item: SITE_URL + '/' }, { name: 'Test Prep', item: SITE_URL + prepPath() }]
@@ -77,17 +78,24 @@ export function renderPrep(template: string, slug?: ExamSlug) {
   }
   const head = renderToStaticMarkup(<React.Fragment>
     <title>{title}</title><meta name="description" content={description}/><link rel="canonical" href={url}/>
-    <meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={url}/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/>
+    <meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={url}/><meta property="og:type" content="website"/><meta property="og:site_name" content="HeySolvely"/><meta name="robots" content="index,follow"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}/>
   </React.Fragment>)
   const body = renderToStaticMarkup(<React.Fragment>
-    <a className="skip" href="#main">Skip to content</a>
-    <header className="masthead"><div className="wrap mast-inner"><a className="brand" href="/" aria-label="Solvely home">Solvely</a><span className="mast-divider" aria-hidden="true"></span><a href="/test-prep">Test Prep</a></div></header>
+    <SeoNavbar currentPath={prepPath(slug)} />
     <main className="wrap" id="main">
       <nav className="breadcrumbs" aria-label="Breadcrumb">{crumbs.map((crumb, i) => i === crumbs.length - 1 ? <span key={crumb.item} aria-current="page">{crumb.name}</span> : <React.Fragment key={crumb.item}><a href={new URL(crumb.item).pathname}>{crumb.name}</a><span aria-hidden="true">/</span></React.Fragment>)}</nav>
       {slug ? <ExamGuide slug={slug}/> : <Library/>}
     </main>
-    <footer className="wrap"><a className="brand" href="/">Solvely</a><a href="/test-prep">All exam guides</a></footer>
+    <footer className="wrap">
+      <a className="brand" href="/">HeySolvely</a>
+      <nav className="prep-footer-links" aria-label="Footer navigation">
+        <a href="/test-prep">All exam guides</a>
+        <a href="/features/step-by-step">Step-by-step help</a>
+        <a href="/features/lecture-transcription">Lecture transcription</a>
+        <a href="/pricing">Pricing</a>
+      </nav>
+    </footer>
   </React.Fragment>)
   return template.replace('<!--prep-head-->', () => head).replace('<!--prep-body-->', () => body)
 }

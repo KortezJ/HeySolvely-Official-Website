@@ -1,4 +1,5 @@
 import { SITE_URL } from './siteUrl'
+import { withSeoBreadcrumbs } from './seoStructuredData.ts'
 export { SITE_URL }
 
 export interface SeoConfig {
@@ -38,7 +39,7 @@ export function applySeoMetadata({ title, description, path, robots = 'index,fol
   setMeta('property', 'og:title', title)
   setMeta('property', 'og:description', description)
   setMeta('property', 'og:url', url)
-  setMeta('property', 'og:site_name', 'Solvely')
+  setMeta('property', 'og:site_name', 'HeySolvely')
   setMeta('property', 'og:type', 'website')
   setMeta('name', 'twitter:card', 'summary')
   setMeta('name', 'twitter:title', title)
@@ -50,7 +51,7 @@ export function applySeoMetadata({ title, description, path, robots = 'index,fol
     const script = existingStructuredData ?? document.createElement('script')
     script.id = 'page-structured-data'
     script.type = 'application/ld+json'
-    script.textContent = JSON.stringify(structuredData)
+    script.textContent = JSON.stringify(withSeoBreadcrumbs(structuredData, path))
     if (!existingStructuredData) document.head.appendChild(script)
   } else {
     existingStructuredData?.remove()

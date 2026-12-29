@@ -3117,34 +3117,7 @@ button, input, select, textarea {
 
 .cluely-footer-content {
   display: grid;
-  grid-template-columns: 1.1fr 2fr;
-  gap: 4rem;
-  align-items: flex-start;
-}
-
-.cluely-footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.footer-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-family: var(--font-heading);
-  font-size: var(--fs-h2);
-  line-height: var(--lh-h2);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: #0f172a;
-}
-
-.footer-logo .heysolvely-brand-mark {
-  width: 36px;
-  height: 36px;
-  padding: 6px;
-  border-radius: 11px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .cluely-footer-tagline {
@@ -3283,11 +3256,6 @@ button, input, select, textarea {
 }
 
 @media (max-width: 900px) {
-  .cluely-footer-content {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-
   .cluely-links-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 2rem;
@@ -4287,3 +4255,16 @@ html:has(.embedded-onboarding-shell[open]) {
 .bond-review-avatar { background: #eaf4fb; color: #397da9; }
 .bond-review-person div span { color: #718392; }
 .bond-review-card p { color: #405365; }
+
+.landing-skip-link {
+  position: absolute;
+  z-index: 1001;
+  top: .5rem;
+  left: .5rem;
+  padding: .7rem 1rem;
+  border-radius: .5rem;
+  background: white;
+  color: #124e80;
+  transform: translateY(-180%);
+}
+.landing-skip-link:focus { transform: translateY(0); }

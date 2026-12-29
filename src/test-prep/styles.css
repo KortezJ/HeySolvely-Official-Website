@@ -1,6 +1,7 @@
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-600.css';
 @import '@fontsource/open-runde/latin-600.css';
+@import '../components/SeoNavbar.css';
 
 :root {
   font-family: Inter, system-ui, sans-serif;
@@ -91,4 +92,9 @@ footer { border-top: 1px solid var(--line); justify-content: space-between; padd
   .contents { position: static; display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
   .contents strong { width: 100%; }
   .guide-layout { margin-top: 1.5rem; }
+}
+.prep-footer-links { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+#main, .guide-layout section { scroll-margin-top: 5rem; }
+@media (max-width: 760px) {
+  footer { align-items: flex-start; flex-direction: column; }
 }

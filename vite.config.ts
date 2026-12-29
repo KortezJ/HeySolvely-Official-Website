@@ -4,12 +4,14 @@ import react from '@vitejs/plugin-react'
 import { handleBilling } from './server/billing.ts'
 
 import { testPrepPages } from './build/test-prep/plugin.ts'
+import { seoPagesPrerender } from './build/feature-pages.ts'
 
 export default defineConfig(({ mode }) => ({
   server: { cors: false },
   build: { rolldownOptions: { input: ['index.html', 'test-prep/index.html'] } },
   plugins: [
     testPrepPages(),
+    seoPagesPrerender(loadEnv(mode, process.cwd(), '').VITE_MAC_DOWNLOAD_URL?.trim()),
     react(),
     {
       name: 'solvely-billing-dev',

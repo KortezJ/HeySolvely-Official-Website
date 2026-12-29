@@ -51,8 +51,8 @@ export const comparisons: Comparison[] = [
       { feature: 'Lecture support', heysolvely: 'Real-time transcription and organized notes', competitor: 'Study materials can be transformed into guides and practice content' },
       { feature: 'Flashcard practice', heysolvely: 'Not the core product focus', competitor: 'Core product focus' },
     ],
-    sourceLabel: 'Quizlet AI study tools',
-    sourceUrl: 'https://quizlet.com/features/ai-study-tools',
+    sourceLabel: 'Quizlet study activities and expert solutions',
+    sourceUrl: 'https://help.quizlet.com/hc/en-us/articles/360030841732-Studying-on-Quizlet',
     faqs: [
       { question: 'Is HeySolvely better than Quizlet for homework help?', answer: 'They serve different primary workflows. HeySolvely is designed for live, contextual help while you work through a question. Quizlet is especially strong for flashcards, study sets, practice tests, and study guides.' },
       { question: 'Does HeySolvely replace Quizlet flashcards?', answer: 'No. HeySolvely is focused on screen-aware explanations and lecture support. If your main study method is flashcards and spaced review, Quizlet may be a better fit.' },
@@ -130,7 +130,7 @@ export const comparisons: Comparison[] = [
     competitor: 'Solvely AI',
     seoTitle: 'HeySolvely vs Solvely AI | Homework Help Comparison',
     seoDescription: 'Compare HeySolvely and Solvely AI for homework help, step-by-step explanations, math solving, study tools, lecture notes, and desktop workflows.',
-    intro: 'Solvely AI is an established study platform with homework solving, notes, flashcards, quizzes, study guides, and exam-prep tools across web and mobile. HeySolvely is being built around a focused desktop assistant for live screen help, explanations, and lecture support.',
+    intro: 'Solvely AI describes homework solving, notes, flashcards, quizzes, study guides, and exam-prep tools. HeySolvely is being built around a focused desktop assistant for live screen help, explanations, and lecture support.',
     heysolvelyBestFor: 'Students who want a desktop-first assistant that helps with the work in front of them in real time.',
     competitorBestFor: 'Students who want a broad web and mobile study platform with built-in homework and exam-prep tools.',
     competitorStrengths: [
@@ -148,7 +148,7 @@ export const comparisons: Comparison[] = [
       { feature: 'Step-by-step homework help', heysolvely: 'Core answer workflow', competitor: 'Core homework-solving workflow' },
       { feature: 'Desktop overlay workflow', heysolvely: 'Core product direction', competitor: 'Web, mobile, and browser access are the published focus' },
       { feature: 'Lecture support', heysolvely: 'Real-time transcription and organized notes', competitor: 'Recording-to-text and study-material tools' },
-      { feature: 'Flashcards, quizzes, and study guides', heysolvely: 'Study-suite expansion planned separately', competitor: 'Core product categories' },
+      { feature: 'Flashcards, quizzes, and study guides', heysolvely: 'See the test-prep guides for available practice', competitor: 'Core product categories' },
     ],
     sourceLabel: 'Solvely AI study tools',
     sourceUrl: 'https://solvely.ai/',

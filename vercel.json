@@ -7,8 +7,121 @@
     }
   ],
   "rewrites": [
-    { "source": "/test-prep", "destination": "/test-prep/index.html" },
-    { "source": "/test-prep/:exam", "destination": "/test-prep/:exam/index.html" },
-    { "source": "/:path((?!api/|test-prep(?:/|$)).*)", "destination": "/index.html" }
+    {
+      "source": "/pricing",
+      "destination": "/pricing/index.html"
+    },
+    {
+      "source": "/download",
+      "destination": "/download/index.html"
+    },
+    {
+      "source": "/features/instant-capture",
+      "destination": "/features/instant-capture/index.html"
+    },
+    {
+      "source": "/features/step-by-step",
+      "destination": "/features/step-by-step/index.html"
+    },
+    {
+      "source": "/features/study-vault",
+      "destination": "/features/study-vault/index.html"
+    },
+    {
+      "source": "/features/undetectability",
+      "destination": "/features/undetectability/index.html"
+    },
+    {
+      "source": "/features/share-export",
+      "destination": "/features/share-export/index.html"
+    },
+    {
+      "source": "/features/universal-helper",
+      "destination": "/features/universal-helper/index.html"
+    },
+    {
+      "source": "/features/lecture-transcription",
+      "destination": "/features/lecture-transcription/index.html"
+    },
+    {
+      "source": "/features/reference-files",
+      "destination": "/features/reference-files/index.html"
+    },
+    {
+      "source": "/ai-math-tutor",
+      "destination": "/ai-math-tutor/index.html"
+    },
+    {
+      "source": "/ai-coding-tutor",
+      "destination": "/ai-coding-tutor/index.html"
+    },
+    {
+      "source": "/compare",
+      "destination": "/compare/index.html"
+    },
+    {
+      "source": "/compare/heysolvely-vs-quizlet",
+      "destination": "/compare/heysolvely-vs-quizlet/index.html"
+    },
+    {
+      "source": "/compare/heysolvely-vs-gauth",
+      "destination": "/compare/heysolvely-vs-gauth/index.html"
+    },
+    {
+      "source": "/compare/heysolvely-vs-quizard",
+      "destination": "/compare/heysolvely-vs-quizard/index.html"
+    },
+    {
+      "source": "/compare/heysolvely-vs-solvely-ai",
+      "destination": "/compare/heysolvely-vs-solvely-ai/index.html"
+    },
+    {
+      "source": "/test-prep",
+      "destination": "/test-prep/index.html"
+    },
+    {
+      "source": "/test-prep/:exam",
+      "destination": "/test-prep/:exam/index.html"
+    },
+    {
+      "source": "/refer",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/desktop-auth",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/onboarding",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/refund-request",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/support/usage",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/billing-policy",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/security",
+      "destination": "/app-shell.html"
+    }
   ]
 }

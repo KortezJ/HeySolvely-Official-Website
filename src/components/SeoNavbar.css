@@ -1,0 +1,281 @@
+/* Shared navigation for public SEO pages. */
+.seo-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background: rgb(255 255 255 / 0.82);
+  color: #17202b;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+html[data-seo-nav-ready]:not([data-seo-nav-scrolled]) .seo-nav {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-seo-nav-scrolled] .seo-nav {
+  background: rgb(255 255 255 / 0.82);
+  box-shadow: 0 1px 0 rgb(20 35 53 / 0.08);
+}
+
+.seo-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+  max-width: 1204px;
+  height: 64px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  font-family: var(--font-body, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+}
+
+.seo-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.seo-nav .seo-nav-brand {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  color: #111820;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.seo-nav-brand img {
+  display: block;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #167fc2, #2d9fe8 58%, #52c5f4);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.28);
+}
+
+.seo-nav-links,
+.seo-nav-actions,
+.seo-nav-desktop-account {
+  display: flex;
+  align-items: center;
+}
+
+.seo-nav-links {
+  gap: 24px;
+}
+
+.seo-nav-links a,
+.seo-nav-signin,
+.seo-nav-account summary {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.seo-nav-links a,
+.seo-nav-signin,
+.seo-nav-account summary {
+  padding-block: 8px;
+  color: #273444;
+  transition: color 150ms ease;
+}
+
+.seo-nav-links a:hover,
+.seo-nav-links a[aria-current='page'],
+.seo-nav-signin:hover,
+.seo-nav-account summary:hover {
+  color: #1268bd;
+}
+
+.seo-nav-actions {
+  gap: 16px;
+  margin-left: auto;
+}
+
+.seo-nav .seo-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 8px 16px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1b9ee8, #2264e8 75%, #3054e6);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.28), 0 5px 15px rgb(39 108 231 / 0.23);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+  transition: filter 150ms ease, box-shadow 150ms ease;
+}
+
+.seo-nav .seo-nav-cta:hover {
+  color: #fff;
+  filter: brightness(1.08);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.28), 0 6px 18px rgb(39 108 231 / 0.32);
+}
+
+.seo-nav a:focus-visible,
+.seo-nav summary:focus-visible,
+.seo-nav button:focus-visible {
+  outline: 2px solid #176bc3;
+  outline-offset: 3px;
+}
+
+.seo-nav-menu {
+  position: relative;
+}
+
+.seo-nav-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.seo-nav-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.seo-nav-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 2px;
+  min-width: 180px;
+  padding: 7px;
+  border: 1px solid #dae3ed;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 0 12px 32px rgb(22 40 65 / 0.15);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.seo-nav-panel a,
+.seo-nav-panel button,
+.seo-nav-email {
+  display: block;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #273444;
+  font: 500 14px/1.35 var(--font-body, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+  text-align: left;
+  text-decoration: none;
+}
+
+.seo-nav-panel a:hover,
+.seo-nav-panel button:hover {
+  background: #edf5ff;
+  color: #1268bd;
+  cursor: pointer;
+}
+
+.seo-nav-email {
+  max-width: 240px;
+  overflow-wrap: anywhere;
+  color: #5b697a;
+}
+
+.seo-nav-mobile,
+.seo-nav-cta-short {
+  display: none;
+}
+
+.seo-nav-mobile summary {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(36 57 79 / 0.13);
+  border-radius: 10px;
+  color: #273444;
+}
+
+.search-landing > .seo-nav,
+.landing-page--pricing > .seo-nav {
+  margin-bottom: -64px;
+}
+
+.landing-page--pricing {
+  overflow: visible;
+}
+
+@media (max-width: 920px) {
+  .seo-nav-inner {
+    gap: 12px;
+    height: 60px;
+    padding-inline: 16px;
+  }
+
+  .seo-nav-links,
+  .seo-nav-desktop-account {
+    display: none;
+  }
+
+  .seo-nav-mobile {
+    display: block;
+  }
+
+  .seo-nav-actions {
+    gap: 9px;
+  }
+
+  .seo-nav .seo-nav-brand {
+    font-size: 18px;
+  }
+
+  .seo-nav .seo-nav-cta {
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+
+  .search-landing > .seo-nav,
+  .landing-page--pricing > .seo-nav {
+    margin-bottom: -60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seo-nav,
+  .seo-nav a {
+    transition: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .seo-nav-cta-full {
+    display: none;
+  }
+
+  .seo-nav-cta-short {
+    display: inline;
+  }
+}
+
+.seo-nav .seo-skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: .7rem 1rem;
+  border-radius: 8px;
+  background: #fff;
+  color: #124e80;
+  box-shadow: 0 2px 12px rgb(20 35 53 / .18);
+  transform: translateY(-150%);
+}
+.seo-nav .seo-skip:focus { transform: translateY(0); }

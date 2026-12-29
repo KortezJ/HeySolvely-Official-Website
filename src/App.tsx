@@ -1,67 +1,48 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Hero } from './Hero'
+import { HomeSeoFallback } from './components/HomeSeoFallback'
+import { PricingPageBody } from './components/PricingPageBody'
+import { SeoNavbar } from './components/SeoNavbar'
 import { ReferralPage } from './components/ReferralPage'
 import { DownloadPage } from './DownloadPage'
 import { DesktopAuthPage } from './DesktopAuthPage'
 import { LegacyDesktopAuthPage } from './LegacyDesktopAuthPage'
 import { OnboardingPage } from './OnboardingPage'
 import { ComparisonIndexPage, ComparisonPage } from './components/ComparisonPage'
-import { FeatureDetailPage, getFeaturePage } from './components/FeatureDetailPage'
+import { FeatureDetailPage } from './components/FeatureDetailPage'
+import { featurePagePath, getFeaturePageByPath } from './lib/featurePages'
 import { LegalPage, getLegalPage } from './components/LegalPage'
 import { getComparison } from './lib/comparisons'
+import { publicPageSeo } from './lib/publicPages'
+import { homeSchema } from './lib/homeSchema'
 import { applySeoMetadata, SITE_URL, type SeoConfig } from './lib/seo'
 import { RefundRequestPage } from './components/RefundRequestPage'
 import { UsageReviewPage } from './components/UsageReviewPage'
+import { NotFoundPage } from './components/NotFoundPage'
 import './components/SearchLanding.css'
 
-const pricingDescription = 'Choose your Solvely plan for homework help, step-by-step explanations, on-screen guidance for notes and code, and real-time lecture transcription.'
-const comparisonIndexDescription = 'Compare HeySolvely with leading homework helpers and study apps for screen-aware help, step-by-step explanations, lecture support, and study workflows.'
-const downloadDescription = 'Download HeySolvely for Windows or Mac with step-by-step installation, first-launch, and permission instructions.'
+const Hero = lazy(() => import('./Hero').then(module => ({ default: module.Hero })))
+
+const pricingDescription = publicPageSeo.pricing.description
+const comparisonIndexDescription = publicPageSeo.compare.description
+const downloadDescription = publicPageSeo.download.description
 
 const seoByPath: Record<string, SeoConfig> = {
   '/': {
-    title: 'Solvely | On-Screen AI Tutor for Homework Help',
+    title: publicPageSeo.home.title,
     description: 'Solvely is an on-screen AI tutor for homework help, step-by-step explanations, guidance with notes and code, and lecture transcription.',
     path: '/',
-    structuredData: {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'Organization',
-          '@id': `${SITE_URL}/#organization`,
-          name: 'Solvely',
-          url: SITE_URL,
-        },
-        {
-          '@type': 'WebSite',
-          '@id': `${SITE_URL}/#website`,
-          name: 'Solvely',
-          url: SITE_URL,
-          publisher: { '@id': `${SITE_URL}/#organization` },
-        },
-        {
-          '@type': 'SoftwareApplication',
-          '@id': `${SITE_URL}/#software`,
-          name: 'Solvely',
-          applicationCategory: 'EducationalApplication',
-          operatingSystem: 'Windows, macOS',
-          description: 'An on-screen AI tutor that helps with homework, explains material on screen, and supports real-time lecture transcription.',
-          url: SITE_URL,
-          publisher: { '@id': `${SITE_URL}/#organization` },
-        },
-      ],
-    },
+    structuredData: homeSchema,
   },
   '/pricing': {
-    title: 'Solvely Pricing | Choose Your Plan',
+    title: publicPageSeo.pricing.title,
     description: pricingDescription,
     path: '/pricing',
     structuredData: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
       '@id': `${SITE_URL}/pricing#webpage`,
-      name: 'Solvely Pricing',
+      name: publicPageSeo.pricing.title,
       url: `${SITE_URL}/pricing`,
       description: pricingDescription,
       isPartOf: { '@id': `${SITE_URL}/#website` },
@@ -69,20 +50,17 @@ const seoByPath: Record<string, SeoConfig> = {
     },
   },
   '/download': {
-    title: 'Download HeySolvely | Windows and Mac Setup',
+    title: publicPageSeo.download.title,
     description: downloadDescription,
     path: '/download',
     structuredData: {
       '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      '@id': `${SITE_URL}/download#howto`,
-      name: 'How to download and install HeySolvely',
+      '@type': 'WebPage',
+      '@id': `${SITE_URL}/download#webpage`,
+      name: publicPageSeo.download.title,
+      url: `${SITE_URL}/download`,
       description: downloadDescription,
-      step: [
-        { '@type': 'HowToStep', name: 'Choose your platform', url: `${SITE_URL}/download` },
-        { '@type': 'HowToStep', name: 'Install HeySolvely', url: `${SITE_URL}/download#download-windows` },
-        { '@type': 'HowToStep', name: 'Open HeySolvely and sign in', url: `${SITE_URL}/download#download-mac` },
-      ],
+      isPartOf: { '@id': `${SITE_URL}/#website` },
     },
   },
   '/desktop-auth': {
@@ -102,6 +80,12 @@ const seoByPath: Record<string, SeoConfig> = {
     description: 'Send a refund request to HeySolvely support for manual review.',
     path: '/refund-request',
     robots: 'noindex,nofollow',
+  },
+  '/refer': {
+    title: 'Referral Program Preview | HeySolvely',
+    description: 'Preview the HeySolvely referral program.',
+    path: '/refer',
+    robots: 'noindex,follow',
   },
   '/support/usage': {
     title: 'Usage and Refund Review | HeySolvely',
@@ -126,7 +110,7 @@ function getSeoConfig(path: string): SeoConfig {
 
   if (path === '/compare') {
     return {
-      title: 'HeySolvely vs Other AI Study Tools | Comparisons',
+      title: publicPageSeo.compare.title,
       description: comparisonIndexDescription,
       path: '/compare',
       structuredData: {
@@ -160,11 +144,9 @@ function getSeoConfig(path: string): SeoConfig {
     }
   }
 
-  const feature = path.startsWith('/features/')
-    ? getFeaturePage(path.slice('/features/'.length))
-    : undefined
+  const feature = getFeaturePageByPath(path)
   if (feature) {
-    const featurePath = `/features/${feature.slug}`
+    const featurePath = featurePagePath(feature)
     return {
       title: feature.seoTitle,
       description: feature.seoDescription,
@@ -182,7 +164,7 @@ function getSeoConfig(path: string): SeoConfig {
     }
   }
 
-  return seoByPath['/']
+  return { title: 'Page not found | HeySolvely', description: 'This page could not be found.', path, robots: 'noindex,follow' }
 }
 
 function App() {
@@ -197,7 +179,7 @@ function App() {
   const onboardingPreviewRoute = import.meta.env.DEV
     && pathname === '/onboarding'
     && new URLSearchParams(search).get('test') === '1'
-  let page = <Hero />
+  let page = path === '/' ? <Hero /> : <NotFoundPage />
   if (onboardingPreviewRoute) page = <Hero />
   else if (path === '/refer') page = <ReferralPage />
   else if (path === '/refund-request') page = <RefundRequestPage />
@@ -207,11 +189,11 @@ function App() {
   else if (path === '/compare') page = <ComparisonIndexPage />
   else if (path.startsWith('/compare/')) {
     const comparison = getComparison(path.slice('/compare/'.length))
-    page = comparison ? <ComparisonPage comparison={comparison} /> : <ComparisonIndexPage />
+    page = comparison ? <ComparisonPage comparison={comparison} /> : <NotFoundPage />
   }
-  else if (path.startsWith('/features/')) {
-    const feature = getFeaturePage(path.slice('/features/'.length))
-    page = feature ? <FeatureDetailPage feature={feature} /> : <Hero />
+  else if (getFeaturePageByPath(path) || path.startsWith('/features/')) {
+    const feature = getFeaturePageByPath(path)
+    page = feature ? <FeatureDetailPage feature={feature} /> : <NotFoundPage />
   }
   // Retain the existing handoff until the signed desktop update is available.
   else if (pathname === '/desktop-auth') page = new URLSearchParams(search).has('code_challenge')
@@ -229,11 +211,11 @@ function App() {
     )
   }
 
-  return (
-    <>
-      {page}
-    </>
-  )
+  const fallback = path === '/pricing'
+    ? <div className="search-landing feature-detail-page"><SeoNavbar currentPath="/pricing" /><PricingPageBody /></div>
+    : <HomeSeoFallback />
+
+  return <Suspense fallback={fallback}>{page}</Suspense>
 }
 
 export default App

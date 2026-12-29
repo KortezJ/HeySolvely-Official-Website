@@ -189,7 +189,7 @@ export function Navbar({
     },
     {
       name: 'Dashboard',
-      title: 'Study Vault',
+      title: 'Study History',
       description: 'Revisit past study sessions and explanations.',
       href: '/features/study-vault',
       bg: 'rgba(0, 255, 72, 0.1)',
@@ -220,8 +220,8 @@ export function Navbar({
     },
     {
       name: 'Share',
-      title: 'Share & Export',
-      description: 'Copy transcripts to your notes or share them.',
+      title: 'Copy Transcripts',
+      description: 'Copy a saved lecture transcript into your notes.',
       href: '/features/share-export',
       bg: 'rgba(255, 0, 0, 0.1)',
       hoverBg: 'rgba(255, 0, 0, 0.4)',

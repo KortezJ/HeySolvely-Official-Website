@@ -6,9 +6,10 @@ import AppleIcon from './AppleIcon'
 import Microsoft from './MicrosoftIcon'
 import { AuthModal, type AuthMode } from './components/AuthModal'
 import { Navbar } from './components/Navbar'
-import { BrandMark } from './components/BrandMark'
+import { SeoNavbar } from './components/SeoNavbar'
 import { BrushRevealWord } from './components/BrushRevealWord'
 import { PricingContent } from './components/PricingContent'
+import './components/FeatureDetailPage.css'
 import { DownloadLinkForm } from './components/DownloadLinkForm'
 import { EmbeddedOnboarding } from './components/EmbeddedOnboarding'
 import { supabase } from './lib/supabase'
@@ -283,18 +284,24 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
     }
   ]
   return (
-    <div className="landing-page" ref={landingPageRef}>
+    <div className={showPricing ? "search-landing feature-detail-page" : "landing-page"} ref={landingPageRef}>
       {/* Shotbase Sized and Shaped Floating Navbar with Smooth Spring Dropdown */}
-      <Navbar
-        session={session}
-        onSignOut={() => void signOut()}
-        onAuthClick={(mode) => {
-          setOnboardingPreview(false)
-          setAuthMode(mode)
-        }}
-      />
+      {showPricing ? (
+        <SeoNavbar currentPath="/pricing" accountEmail={session?.user.email}
+          onSignOut={() => void signOut()}
+          onSignIn={() => { setOnboardingPreview(false); setAuthMode('sign-in') }} />
+      ) : (
+        <Navbar
+          session={session}
+          onSignOut={() => void signOut()}
+          onAuthClick={(mode) => {
+            setOnboardingPreview(false)
+            setAuthMode(mode)
+          }}
+        />
+      )}
 
-      {import.meta.env.DEV && (
+      {import.meta.env.DEV && !showPricing && (
         <button
           className="onboarding-test-button"
           data-testid="test-onboarding-flow"
@@ -310,6 +317,8 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
       )}
 
       {showPricing ? <PricingContent accessToken={session?.access_token} onSignIn={() => setAuthMode('sign-in')} /> : <>
+      <a className="landing-skip-link" href="#main">Skip to content</a>
+      <main id="main">
       {/* Main Hero Section with Cluely Gradient & Background */}
       <section className="hero-section landing-hero">
         <div className="hero-content">
@@ -420,16 +429,6 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
                 <p>Press {downloadPlatform === 'mac' ? '⌘ + Enter' : downloadPlatform === 'windows' ? 'Ctrl + Enter' : '⌘ + Enter on Mac or Ctrl + Enter on Windows'} for a clear explanation. Shortcut can be customized in settings.</p>
               </div>
               <ScreenHelpAnimation />
-            </div>
-            <div className="bento-card bento-card-half showcase-card privacy-feature-card" data-scroll-reveal="">
-              <div className="bento-card-copy">
-                <h3>Solvely stays <span className="bento-card-accent">out of sight</span></h3>
-                <p>The overlay is designed to stay out of screen shares and recordings while you work.</p>
-              </div>
-              <div className="privacy-feature-visual" aria-hidden="true">
-                <div className="privacy-feature-window"><span className="privacy-feature-label">YOUR SCREEN</span><div className="privacy-feature-lines"><i /><i /><i /></div><div className="privacy-feature-overlay"><strong>Solvely</strong><span>Here when you need help.</span></div></div>
-                <div className="privacy-feature-window shared"><span className="privacy-feature-label">SHARED SCREEN</span><div className="privacy-feature-lines"><i /><i /><i /></div></div>
-              </div>
             </div>
           </div>
         </div>
@@ -703,6 +702,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           </div>
         </div>
       </section>
+      </main>
 
       </>}
 
@@ -713,15 +713,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
 
         <div className="cluely-footer-container">
           <div className="cluely-footer-content">
-            {/* Left Brand Column */}
-            <div className="cluely-footer-brand">
-              <a href="/" className="brand-logo footer-logo" aria-label="HeySolvely home">
-                <BrandMark />
-                <span><span>Hey</span><span className="wl-brand-name-accent">Solvely</span></span>
-              </a>
-            </div>
-
-            {/* Right Nav Links Columns */}
+            {/* Footer navigation columns */}
             <div className="cluely-links-grid">
               <div className="cluely-col">
                 <h4 className="cluely-col-heading">Product</h4>
