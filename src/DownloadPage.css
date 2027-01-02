@@ -162,23 +162,9 @@
 .download-guide-steps strong { color: #18243a; }
 .download-guide-steps a { color: #1469b8; font-weight: 600; }
 
-.download-guide-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 48px;
-  padding: 0 21px;
-  border-radius: 14px;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 800;
-  text-decoration: none;
+.download-link.download-guide-button {
+  width: auto;
 }
-
-.download-guide-button:hover { color: #ffffff; filter: brightness(1.06); }
-.download-guide-button--windows { background: linear-gradient(135deg, #39a9ed, #0d6fbd); box-shadow: 0 10px 22px rgb(20 121 209 / 24%); }
-.download-guide-button--mac { background: linear-gradient(135deg, #3d414b, #17191e); box-shadow: 0 10px 22px rgb(23 25 30 / 18%); }
 
 .download-guide-note { max-width: 760px; margin: 16px 0 0; color: #68788c; font-size: 13px; line-height: 1.55; }
 

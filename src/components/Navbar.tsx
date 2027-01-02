@@ -39,9 +39,10 @@ export function Navbar({
   onSignOut,
   onAuthClick
 }: NavbarProps) {
-  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 48)
+  const [isScrolled, setIsScrolled] = useState(false)
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 48)
+    updateScrollState()
     window.addEventListener('scroll', updateScrollState, { passive: true })
     return () => window.removeEventListener('scroll', updateScrollState)
   }, [])
@@ -430,6 +431,11 @@ export function Navbar({
                           </div>
                         </div>
                         <div className="shotbase-profile-menu-divider" />
+                        {import.meta.env.DEV && (
+                          <a href="/dashboard" className="shotbase-profile-menu-item" role="menuitem" onClick={handleLinkClick}>
+                            Dashboard
+                          </a>
+                        )}
                         <a href="/pricing" className="shotbase-profile-menu-item" role="menuitem" onClick={handleLinkClick}>
                           Manage billing
                         </a>

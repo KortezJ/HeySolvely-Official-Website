@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import type { Plugin } from 'vite'
+import { createServer, type Plugin } from 'vite'
 import { FeaturePageBody } from '../src/components/FeaturePageBody.tsx'
 import { ComparisonIndexBody, ComparisonPageBody } from '../src/components/ComparisonPageBody.tsx'
 import { SeoNavbar } from '../src/components/SeoNavbar.tsx'
@@ -14,7 +14,6 @@ import { withSeoBreadcrumbs } from '../src/lib/seoStructuredData.ts'
 import { homeSchema } from '../src/lib/homeSchema.ts'
 import { PricingPageBody } from '../src/components/PricingPageBody.tsx'
 import { DownloadPageBody } from '../src/components/DownloadPageBody.tsx'
-import { HomeSeoFallback } from '../src/components/HomeSeoFallback.tsx'
 
 const comparisonIndexDescription = publicPageSeo.compare.description
 
@@ -94,12 +93,13 @@ function renderDocument(template: string, document: SeoDocument) {
     .replace('<div id="root"></div>', '<div id="root">' + body + '</div>')
 }
 
-function renderHomeFallback(template: string) {
+function renderHomeDocument(template: string, body: string) {
   if (!template.includes('<div id="root"></div>')) throw new Error('Missing page root in HTML template')
-  const body = renderToStaticMarkup(createElement(HomeSeoFallback))
+  const preloadLinks = body.match(/^(?:<link rel="preload"[^>]*\/>)+/)?.[0] ?? ''
+  const content = body.slice(preloadLinks.length)
   return template
-    .replace('</head>', '<script id="page-structured-data" type="application/ld+json">' + JSON.stringify(homeSchema).replace(/</g, '\\u003c') + '</script>\n  </head>')
-    .replace('<div id="root"></div>', '<div id="root">' + body + '</div>')
+    .replace('</head>', () => preloadLinks + '<script id="page-structured-data" type="application/ld+json">' + JSON.stringify(homeSchema).replace(/</g, '\\u003c') + '</script>\n  </head>')
+    .replace('<div id="root"></div>', () => '<div id="root" data-home-rendered="true">' + content + '</div>')
 }
 
 function renderNoindexShell(template: string) {
@@ -115,15 +115,22 @@ function renderNoindexShell(template: string) {
 
 export function seoPagesPrerender(macDownloadUrl?: string): Plugin {
   const documents = getDocuments(macDownloadUrl)
+  let root = process.cwd()
   return {
     name: 'solvely-seo-pages',
+    configResolved(config) {
+      root = config.root
+    },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const path = new URL(req.url ?? '/', 'http://localhost').pathname.replace(/\/+$/, '')
         if (path === '' && (req.method === 'GET' || req.method === 'HEAD')) {
           try {
             const template = await readFile(resolve(server.config.root, 'index.html'), 'utf8')
-            const html = await server.transformIndexHtml('/index.html', renderHomeFallback(template))
+            const home = await server.ssrLoadModule('/src/entry-home-server.tsx') as {
+              renderHomePage: (development: boolean) => string
+            }
+            const html = await server.transformIndexHtml('/index.html', renderHomeDocument(template, home.renderHomePage(true)))
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
             res.end(req.method === 'HEAD' ? undefined : html)
           } catch (error) {
@@ -170,7 +177,7 @@ export function seoPagesPrerender(macDownloadUrl?: string): Plugin {
     },
     generateBundle: {
       order: 'post',
-      handler(_, bundle) {
+      async handler(_, bundle) {
         const asset = bundle['index.html']
         if (!asset || asset.type !== 'asset' || typeof asset.source !== 'string') this.error('Missing homepage HTML for SEO prerender')
         const homeTemplate = asset.source
@@ -182,7 +189,22 @@ export function seoPagesPrerender(macDownloadUrl?: string): Plugin {
             source: renderDocument(homeTemplate, document),
           })
         }
-        asset.source = renderHomeFallback(homeTemplate)
+        const renderer = await createServer({
+          root,
+          configFile: false,
+          mode: 'production',
+          appType: 'custom',
+          server: { middlewareMode: true, hmr: false, watch: null },
+          optimizeDeps: { noDiscovery: true, include: [] },
+        })
+        try {
+          const home = await renderer.ssrLoadModule('/src/entry-home-server.tsx') as {
+            renderHomePage: (development: boolean) => string
+          }
+          asset.source = renderHomeDocument(homeTemplate, home.renderHomePage(false))
+        } finally {
+          await renderer.close()
+        }
       },
     },
   }

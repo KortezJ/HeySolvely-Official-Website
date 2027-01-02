@@ -1,3 +1,5 @@
+import { OnboardingProgress } from './components/OnboardingProgress'
+import { OnboardingDiscoveryIcon } from './components/OnboardingDiscoveryIcon'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { AuthModal, type AuthMode } from './components/AuthModal'
@@ -28,7 +30,7 @@ const onboardingQuestions = [
     key: 'discoverySource' as const,
     title: 'Where did you find us?',
     description: 'This helps us understand which channels are reaching students.',
-    options: ['TikTok', 'YouTube', 'Instagram', 'Facebook', 'Google / search', 'Friend or classmate', 'Discord / online community', 'Other'],
+    options: ['TikTok', 'YouTube', 'Instagram', 'Facebook', 'ChatGPT or another AI', 'Google / search', 'Reddit', 'Teacher or school', 'Discord / online community', 'Friend or classmate', 'Other'],
   },
 ] as const
 
@@ -122,7 +124,7 @@ export function OnboardingPage() {
   const question = onboardingQuestions[step]
   const selectedOption = selectedOptions[question.key]
   const otherOption = question.options.find((option) => option.toLowerCase().startsWith('other'))
-  const isOtherSelection = selectedOption === otherOption
+  const isOtherSelection = Boolean(otherOption && selectedOption === otherOption)
   const selectedAnswer = isOtherSelection ? otherAnswers[question.key]?.trim() || '' : answers[question.key]
 
   function updateAnswer(value: string) {
@@ -137,6 +139,7 @@ export function OnboardingPage() {
 
   function updateOtherAnswer(value: string) {
     setOtherAnswers((previous) => ({ ...previous, [question.key]: value }))
+    setAnswers((previous) => ({ ...previous, [question.key]: value.trim() }))
     setErrorMessage('')
   }
 
@@ -251,8 +254,7 @@ export function OnboardingPage() {
   }
 
   if (pageState === 'reward') {
-    return (
-      <main className="onboarding-page" aria-live="polite">
+    const reward = (
         <RewardWave>
           <section className="auth-modal onboarding-card onboarding-reward-card">
             <div className="auth-modal-content">
@@ -261,29 +263,21 @@ export function OnboardingPage() {
                 <p className="auth-description">Try Solvely on your next question.</p>
               </div>
               <div className="auth-modal-footer">
-                <button className="download-link download-link-mac auth-submit onboarding-auth-button" type="button" onClick={() => window.location.assign(nextPath)}>
+                <button className="download-link auth-submit onboarding-auth-button" type="button" onClick={() => window.location.assign(nextPath)}>
                   Continue
                 </button>
               </div>
             </div>
           </section>
         </RewardWave>
-      </main>
     )
+    return <main className="onboarding-page" aria-live="polite">{reward}</main>
   }
 
-  return (
-    <main className="onboarding-page" aria-live="polite">
+  const questionCard = (
       <section className="auth-modal onboarding-card onboarding-question-card">
         <div className="auth-modal-content">
-          <div className="onboarding-progress" aria-label={`Question ${step + 1} of ${onboardingQuestions.length}`}>
-            <span>Question {step + 1} of {onboardingQuestions.length}</span>
-            <div className="onboarding-progress-track" aria-hidden="true">
-              <span style={{ width: `${((step + 1) / onboardingQuestions.length) * 100}%` }} />
-            </div>
-          </div>
-
-          {previewMode && <p className="onboarding-preview-note">Preview mode — answers will not be saved.</p>}
+          <OnboardingProgress step={step} total={onboardingQuestions.length} />
 
           <form className="onboarding-form" onSubmit={(event) => void handleAdvance(event)}>
             <fieldset>
@@ -292,13 +286,14 @@ export function OnboardingPage() {
               <div className="onboarding-options">
                 {question.options.map((option) => (
                   <button
-                    className="onboarding-option"
+                    className={option === 'ChatGPT or another AI' ? 'onboarding-option onboarding-option-wide' : 'onboarding-option'}
                     type="button"
                     key={option}
                     aria-pressed={selectedOption === option}
                     onClick={() => updateAnswer(option)}
                   >
                     <span>{option}</span>
+                    {question.key === 'discoverySource' && <OnboardingDiscoveryIcon option={option} />}
                   </button>
                 ))}
               </div>
@@ -319,11 +314,11 @@ export function OnboardingPage() {
             {errorMessage && <p className="auth-message auth-error" role="alert">{errorMessage}</p>}
 
             <div className="onboarding-actions">
-              {step > 0 ? (
+              {step > 0 && (
                 <button className="download-link onboarding-back-button" type="button" onClick={goBack} disabled={pageState === 'saving'}>
                   Back
                 </button>
-              ) : <span />}
+              )}
               <button className="download-link auth-submit onboarding-next-button" type="submit" disabled={!selectedAnswer || pageState === 'saving'}>
                 {pageState === 'saving' ? 'Saving…' : step === onboardingQuestions.length - 1 ? 'Finish setup' : 'Continue'}
               </button>
@@ -331,6 +326,7 @@ export function OnboardingPage() {
           </form>
         </div>
       </section>
-    </main>
   )
+
+  return <main className="onboarding-page" aria-live="polite">{questionCard}</main>
 }

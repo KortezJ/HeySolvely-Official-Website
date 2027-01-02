@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (() => {
+        const updateHomePlatform = () => {
+          const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent
+          const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.matchMedia('(max-width: 768px)').matches
+          document.documentElement.dataset.homePlatform = mobile ? 'mobile' : /Mac/i.test(platform) ? 'mac' : 'windows'
+        }
+        updateHomePlatform()
+        window.addEventListener('resize', updateHomePlatform, { passive: true })
+      })()
+    </script>
+    <link rel="stylesheet" href="/src/index.css" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="Get on-screen study help, step-by-step explanations and lecture transcription with HeySolvely for Windows and Mac." />
     <meta name="robots" content="index,follow" />

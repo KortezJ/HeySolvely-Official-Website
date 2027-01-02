@@ -24,7 +24,7 @@ export function SeoNavbarClient() {
   }, [])
 
   return <>
-    <SeoNavbar currentPath={window.location.pathname} accountEmail={session?.user.email}
+    <SeoNavbar currentPath={window.location.pathname} showDashboard={import.meta.env.DEV} accountEmail={session?.user.email}
       onSignIn={() => setAuthMode('sign-in')}
       onSignOut={() => { if (supabase) void supabase.auth.signOut() }} />
     {authMode && <AuthModal mode={authMode} onClose={() => setAuthMode(null)}

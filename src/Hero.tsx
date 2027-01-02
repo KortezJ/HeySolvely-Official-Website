@@ -8,6 +8,7 @@ import { AuthModal, type AuthMode } from './components/AuthModal'
 import { Navbar } from './components/Navbar'
 import { SeoNavbar } from './components/SeoNavbar'
 import { BrushRevealWord } from './components/BrushRevealWord'
+import { HomeDemo, HomeHeroIntro } from './components/HomeHeroIntro'
 import { PricingContent } from './components/PricingContent'
 import './components/FeatureDetailPage.css'
 import { DownloadLinkForm } from './components/DownloadLinkForm'
@@ -15,9 +16,6 @@ import { EmbeddedOnboarding } from './components/EmbeddedOnboarding'
 import { supabase } from './lib/supabase'
 import { DESKTOP_DOWNLOAD_URL, MAC_DOWNLOAD_URL } from './lib/desktopDownload'
 import { getOnboardingProfile } from './lib/onboarding'
-
-const heroTitle = '#1 Invisible AI Tutor That Sees, Solves, and Explains'
-const heroTitleParts = [...heroTitle.matchAll(/\S+|\s+/g)]
 
 type DownloadPlatform = 'windows' | 'mac' | 'mobile' | 'other'
 
@@ -36,19 +34,18 @@ function detectDownloadPlatform(): DownloadPlatform {
   return 'other'
 }
 
-export function Hero({ showPricing = false }: { showPricing?: boolean }) {
+export function Hero({ showPricing = false, showDevelopmentTools = import.meta.env.DEV }: {
+  showPricing?: boolean
+  showDevelopmentTools?: boolean
+}) {
   const navigate = useNavigate()
-  const localOnboardingPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).get('test') === '1'
-  const [downloadPlatform] = useState<DownloadPlatform>(detectDownloadPlatform)
+  const [downloadPlatform, setDownloadPlatform] = useState<DownloadPlatform>('other')
   const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const [authMode, setAuthMode] = useState<AuthMode | null>(() => {
-    const requestedAuth = new URLSearchParams(window.location.search).get('auth')
-    return requestedAuth === 'sign-in' || requestedAuth === 'sign-up' ? requestedAuth : null
-  })
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [authReady, setAuthReady] = useState(false)
-  const [showOnboarding, setShowOnboarding] = useState(localOnboardingPreview)
-  const [onboardingPreview, setOnboardingPreview] = useState(localOnboardingPreview)
+  const [showOnboarding, setShowOnboarding] = useState(false)
+  const [onboardingPreview, setOnboardingPreview] = useState(false)
   const landingPageRef = useRef<HTMLDivElement>(null)
   const showDownloadInstructions = (event: React.MouseEvent<HTMLAnchorElement>, platform: 'windows' | 'mac') => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -77,6 +74,20 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
   const [activeSticker, setActiveSticker] = useState<number | null>(null)
   const [detachedSticker, setDetachedSticker] = useState<number | null>(null)
   const stickerDragRef = useRef<{ index: number; originX: number; originY: number } | null>(null)
+
+  useEffect(() => {
+    const updatePlatform = () => setDownloadPlatform(detectDownloadPlatform())
+    updatePlatform()
+    const params = new URLSearchParams(window.location.search)
+    const requestedAuth = params.get('auth')
+    if (requestedAuth === 'sign-in' || requestedAuth === 'sign-up') setAuthMode(requestedAuth)
+    if (showDevelopmentTools && params.get('test') === '1') {
+      setOnboardingPreview(true)
+      setShowOnboarding(true)
+    }
+    window.addEventListener('resize', updatePlatform)
+    return () => window.removeEventListener('resize', updatePlatform)
+  }, [showDevelopmentTools])
 
   useEffect(() => {
     if (!supabase) {
@@ -301,7 +312,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
         />
       )}
 
-      {import.meta.env.DEV && !showPricing && (
+      {showDevelopmentTools && !showPricing && (
         <button
           className="onboarding-test-button"
           data-testid="test-onboarding-flow"
@@ -321,57 +332,23 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
       <main id="main">
       {/* Main Hero Section with Cluely Gradient & Background */}
       <section className="hero-section landing-hero">
-        <div className="hero-content">
-          <h1 className="hero-title" aria-label={heroTitle}>
-            {heroTitleParts.map(({ 0: part, index: offset = 0 }) => {
-              if (part === ' ') return part
-              if (part === 'Invisible') return <BrushRevealWord key={offset} word={part} offset={offset} />
-              return (
-                <span className="hero-title-word" aria-hidden="true" key={offset}>
-                  {Array.from(part, (character, index) => (
-                    <span
-                      className="hero-title-letter"
-                      key={index}
-                      style={{ animationDelay: `${160 + (offset + index) * 15}ms` }}
-                    >
-                      {character}
-                    </span>
-                  ))}
-                </span>
-              )
-            })}
-          </h1>
-
-          <hr className="hero-divider" aria-hidden="true" />
-
-          <p className="hero-subtitle">
-            <span>Solvely gives real-time answers,</span>{' '}
-            <span className="hero-subtitle-keep">step-by-step solutions,</span>{' '}
-            <span>and clear explanations</span>
-            <br className="hero-subtitle-break" />{' '}
-            <span>{'for\u00a0homework and exam prep,'}</span>{' '}
-            <span className="hero-subtitle-keep">all while completely undetectable.</span>
-          </p>
-
-          <div className="hero-actions">
-            {downloadPlatform !== 'mac' && downloadPlatform !== 'mobile' ? (
+        <HomeHeroIntro renderInvisible={offset => <BrushRevealWord key={offset} word="Invisible" offset={offset} />}>
               <a
                 href={DESKTOP_DOWNLOAD_URL}
                 download="HeySolvely-Setup.exe"
                 onClick={(event) => showDownloadInstructions(event, 'windows')}
-                className="download-link hero-desktop-download-link"
+                className="download-link hero-desktop-download-link home-download-windows"
                 aria-label="Download HeySolvely for Windows"
               >
                 <Microsoft aria-hidden="true" />
                 <span>Get for Windows</span>
               </a>
-            ) : null}
-            {downloadPlatform === 'mac' && MAC_DOWNLOAD_URL ? (
+            {MAC_DOWNLOAD_URL ? (
               <a
                 href={MAC_DOWNLOAD_URL}
                 download="HeySolvely-macOS.dmg"
                 onClick={(event) => showDownloadInstructions(event, 'mac')}
-                className="download-link download-link-mac hero-desktop-download-link"
+                className="download-link download-link-mac hero-desktop-download-link home-download-mac"
                 aria-label="Download HeySolvely for Mac"
               >
                 <AppleIcon />
@@ -381,28 +358,13 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             <DownloadLinkForm
               authReady={authReady}
               session={session}
+              suppressAutoPrompt={showOnboarding || Boolean(authMode)}
               onAuthRequest={setAuthMode}
             />
-          </div>
-        </div>
 
-        <section id="homework-demo" className="demo-container-wrapper" aria-label="Solvely demo video">
-          <div className="hero-homework-demo">
-            <video
-              id="homework-demo-video"
-              className="demo-video"
-              aria-label="Solvely product demo"
-              width={1920}
-              height={1004}
-              autoPlay
-              muted
-              playsInline
-              loop
-            >
-              <source src="/hero-demo.mp4?v=3" type="video/mp4" />
-            </video>
-          </div>
-        </section>
+        </HomeHeroIntro>
+
+        <HomeDemo />
       </section>
 
       {/* Product Overview Section */}
@@ -467,7 +429,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
             {/* Step 1 */}
             <div className="how-step-item" data-scroll-reveal="">
               <div className="how-step-box how-step-transcript">
-                <img src="/transcript-preview.png" alt="HeySolvely transcribing a video in the overlay" />
+                <img src="/transcript-preview.png" alt="HeySolvely transcribing a video in the overlay" loading="lazy" />
               </div>
               <div className="how-step-meta">
                 <h3 className="how-step-title">Transcription Mode</h3>
@@ -760,7 +722,7 @@ export function Hero({ showPricing = false }: { showPricing?: boolean }) {
           {/* Bottom Bar with In-Depth Cluely Divider, Copyright & Social SVG Icons */}
           <div className="cluely-footer-bottom">
             <div className="cluely-depth-line" aria-hidden="true"></div>
-            <p>© {new Date().getFullYear()} HeySolvely. All rights reserved.</p>
+            <p suppressHydrationWarning>© {new Date().getFullYear()} HeySolvely. All rights reserved.</p>
             <div className="cluely-social-links">
               {/* YouTube Icon */}
               <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="social-icon-btn" aria-label="YouTube">

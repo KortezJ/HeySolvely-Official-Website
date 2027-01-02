@@ -1,3 +1,5 @@
+import { OnboardingProgress } from './OnboardingProgress'
+import { OnboardingDiscoveryIcon } from './OnboardingDiscoveryIcon'
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { RewardWave } from './RewardWave'
@@ -24,7 +26,7 @@ const onboardingQuestions = [
     key: 'discoverySource' as const,
     title: 'Where did you find us?',
     description: 'This helps us understand which channels are reaching students.',
-    options: ['TikTok', 'YouTube', 'Instagram', 'Facebook', 'Google / search', 'Friend or classmate', 'Discord / online community', 'Other'],
+    options: ['TikTok', 'YouTube', 'Instagram', 'Facebook', 'ChatGPT or another AI', 'Google / search', 'Reddit', 'Teacher or school', 'Discord / online community', 'Friend or classmate', 'Other'],
   },
 ] as const
 
@@ -55,7 +57,7 @@ export function EmbeddedOnboarding({ session, previewMode = false, onComplete }:
   const question = onboardingQuestions[step]
   const selectedOption = selectedOptions[question.key]
   const otherOption = question.options.find((option) => option.toLowerCase().startsWith('other'))
-  const isOtherSelection = selectedOption === otherOption
+  const isOtherSelection = Boolean(otherOption && selectedOption === otherOption)
   const selectedAnswer = isOtherSelection ? otherAnswers[question.key]?.trim() || '' : answers[question.key]
 
   useLayoutEffect(() => {
@@ -76,6 +78,7 @@ export function EmbeddedOnboarding({ session, previewMode = false, onComplete }:
 
   function updateOtherAnswer(value: string) {
     setOtherAnswers((previous) => ({ ...previous, [question.key]: value }))
+    setAnswers((previous) => ({ ...previous, [question.key]: value.trim() }))
     setErrorMessage('')
   }
 
@@ -139,8 +142,7 @@ export function EmbeddedOnboarding({ session, previewMode = false, onComplete }:
                 <p className="auth-description">Try Solvely on your next question.</p>
               </div>
               <div className="auth-modal-footer">
-                {previewMode && <p className="onboarding-preview-note">Preview mode — nothing was saved.</p>}
-                <button className="download-link download-link-mac auth-submit onboarding-auth-button" type="button" onClick={onComplete}>
+                <button className="download-link auth-submit onboarding-auth-button" type="button" onClick={onComplete}>
                   Continue
                 </button>
               </div>
@@ -150,14 +152,7 @@ export function EmbeddedOnboarding({ session, previewMode = false, onComplete }:
       ) : (
         <div className="auth-modal onboarding-card onboarding-question-card">
           <div className="auth-modal-content">
-            <div className="onboarding-progress" aria-label={`Question ${step + 1} of ${onboardingQuestions.length}`}>
-              <span>Question {step + 1} of {onboardingQuestions.length}</span>
-              <div className="onboarding-progress-track" aria-hidden="true">
-                <span style={{ width: `${((step + 1) / onboardingQuestions.length) * 100}%` }} />
-              </div>
-            </div>
-
-            {previewMode && <p className="onboarding-preview-note">Preview mode — answers will not be saved.</p>}
+            <OnboardingProgress step={step} total={onboardingQuestions.length} />
 
             <form className="onboarding-form" onSubmit={(event) => void handleAdvance(event)}>
               <fieldset>
@@ -166,13 +161,14 @@ export function EmbeddedOnboarding({ session, previewMode = false, onComplete }:
                 <div className="onboarding-options">
                   {question.options.map((option) => (
                     <button
-                      className="onboarding-option"
+                      className={option === 'ChatGPT or another AI' ? 'onboarding-option onboarding-option-wide' : 'onboarding-option'}
                       type="button"
                       key={option}
                       aria-pressed={selectedOption === option}
                       onClick={() => updateAnswer(option)}
                     >
                       <span>{option}</span>
+                      {question.key === 'discoverySource' && <OnboardingDiscoveryIcon option={option} />}
                     </button>
                   ))}
                 </div>
@@ -198,7 +194,7 @@ export function EmbeddedOnboarding({ session, previewMode = false, onComplete }:
                     Back
                   </button>
                 )}
-                <button className="download-link download-link-mac auth-submit onboarding-next-button" type="submit" disabled={!selectedAnswer || flowState === 'saving'}>
+                <button className="download-link auth-submit onboarding-next-button" type="submit" disabled={!selectedAnswer || flowState === 'saving'}>
                   {flowState === 'saving' ? 'Saving…' : step === onboardingQuestions.length - 1 ? 'Finish setup' : 'Continue'}
                 </button>
               </div>

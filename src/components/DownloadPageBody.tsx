@@ -61,7 +61,7 @@ export function DownloadPageBody({ platform = null, downloadRequested = false, m
             </ol>
 
             {!windowsDownloadRequested && (
-              <a className="download-guide-button download-guide-button--windows" href={DESKTOP_DOWNLOAD_URL} download="HeySolvely-Setup.exe">
+              <a className="download-link download-guide-button" href={DESKTOP_DOWNLOAD_URL} download="HeySolvely-Setup.exe">
                 <Microsoft aria-hidden="true" /> Download for Windows
               </a>
             )}
@@ -100,7 +100,7 @@ export function DownloadPageBody({ platform = null, downloadRequested = false, m
             </p>
 
             {!macDownloadRequested && (
-              <a className="download-guide-button download-guide-button--mac" href={macUrl} download="HeySolvely-macOS.dmg">
+              <a className="download-link download-guide-button" href={macUrl} download="HeySolvely-macOS.dmg">
                 <AppleIcon /> Download for Mac
               </a>
             )}

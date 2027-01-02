@@ -72,7 +72,7 @@
 .feature-transcript-controls .feature-copy-control { gap: 4px; padding: 0 6px; font-size: 9px; }
 .feature-overlay-tabs span { font-size: 11px; }
 .feature-overlay-content { padding: 18px 20px; }
-.feature-transcript-bubble { font-size: 11px; }
+.feature-transcript-bubble { font-size: 12px; }
 .feature-overlay-input { min-height: 38px; margin: 0 10px 16px; padding: 9px 12px; }
 @media (max-width: 1050px) { .feature-copy-control > span { display: none; } }
 
@@ -107,7 +107,7 @@
 
 /* A continuous listening waveform, above the Solvely transcript overlay. */
 .transcript-animation .feature-recording-clock { gap: 5px; }
-.transcript-animation .feature-recording-clock strong { font-size: 36px; line-height: 1; }
+.transcript-animation .feature-recording-clock strong { font-size: 38px; line-height: 1; }
 .transcript-animation .feature-recording-clock > span { font-size: 12px; }
 .transcript-animation .feature-waveform { width: 100%; height: 65px; margin-top: 20px; gap: 4px; }
 .transcript-animation .feature-waveform i { flex: 1 1 4px; min-width: 2px; max-width: 5px; height: 28px; opacity: .8; animation: listening-wave 3s ease-in-out infinite; }

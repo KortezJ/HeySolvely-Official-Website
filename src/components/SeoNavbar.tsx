@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react'
 
 type SeoNavbarProps = {
   currentPath?: string
+  showDashboard?: boolean
   accountEmail?: string | null
   onSignIn?: () => void
   onSignOut?: () => void
@@ -15,7 +16,7 @@ const links = [
   { label: 'Pricing', href: '/pricing' },
 ]
 
-export function SeoNavbar({ currentPath, accountEmail, onSignIn, onSignOut }: SeoNavbarProps) {
+export function SeoNavbar({ currentPath, showDashboard = false, accountEmail, onSignIn, onSignOut }: SeoNavbarProps) {
   const signIn = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!onSignIn || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -31,6 +32,7 @@ export function SeoNavbar({ currentPath, accountEmail, onSignIn, onSignOut }: Se
       <summary>Account <span aria-hidden="true">⌄</span></summary>
       <div className="seo-nav-panel">
         <span className="seo-nav-email">{accountEmail}</span>
+        {showDashboard && <a href="/dashboard">Dashboard</a>}
         <a href="/pricing">View pricing</a>
         {onSignOut && <button type="button" onClick={onSignOut}>Sign out</button>}
       </div>
@@ -63,6 +65,7 @@ export function SeoNavbar({ currentPath, accountEmail, onSignIn, onSignOut }: Se
               {!accountEmail && <a href="/?auth=sign-in" onClick={signIn}>Sign in</a>}
               {accountEmail && <>
                 <span className="seo-nav-email">{accountEmail}</span>
+                {showDashboard && <a href="/dashboard">Dashboard</a>}
                 {onSignOut && <button type="button" onClick={onSignOut}>Sign out</button>}
               </>}
             </div>

@@ -16,11 +16,12 @@ interface DownloadLinkFormProps {
   authReady?: boolean
   onAuthRequest?: (mode: AuthMode) => void
   session?: Session | null
+  suppressAutoPrompt?: boolean
 }
 
 const mobilePromptStorageKey = 'heysolvely-mobile-download-prompt-seen'
 
-export function DownloadLinkForm({ authReady = true, onAuthRequest, session }: DownloadLinkFormProps) {
+export function DownloadLinkForm({ authReady = true, onAuthRequest, session, suppressAutoPrompt = false }: DownloadLinkFormProps) {
   const emailInputRef = useRef<HTMLInputElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [email, setEmail] = useState('')
@@ -39,7 +40,7 @@ export function DownloadLinkForm({ authReady = true, onAuthRequest, session }: D
   }, [])
 
   useEffect(() => {
-    if (!isMobile || !authReady || session) return undefined
+    if (!isMobile || !authReady || session || suppressAutoPrompt) return undefined
 
     let shouldOpen = true
     try {
@@ -52,7 +53,7 @@ export function DownloadLinkForm({ authReady = true, onAuthRequest, session }: D
     if (!shouldOpen) return undefined
     const timer = window.setTimeout(() => setIsOpen(true), 280)
     return () => window.clearTimeout(timer)
-  }, [authReady, isMobile, session])
+  }, [authReady, isMobile, session, suppressAutoPrompt])
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current
@@ -70,8 +71,6 @@ export function DownloadLinkForm({ authReady = true, onAuthRequest, session }: D
     if (!isOpen) return undefined
     emailInputRef.current?.focus()
   }, [isOpen])
-
-  if (!isMobile) return null
 
   function openModal() {
     setStatus('idle')

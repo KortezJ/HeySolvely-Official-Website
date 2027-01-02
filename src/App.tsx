@@ -1,8 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { HomeSeoFallback } from './components/HomeSeoFallback'
-import { PricingPageBody } from './components/PricingPageBody'
-import { SeoNavbar } from './components/SeoNavbar'
+import { Hero } from './Hero'
 import { ReferralPage } from './components/ReferralPage'
 import { DownloadPage } from './DownloadPage'
 import { DesktopAuthPage } from './DesktopAuthPage'
@@ -18,16 +16,16 @@ import { homeSchema } from './lib/homeSchema'
 import { applySeoMetadata, SITE_URL, type SeoConfig } from './lib/seo'
 import { RefundRequestPage } from './components/RefundRequestPage'
 import { UsageReviewPage } from './components/UsageReviewPage'
+import { WebDashboard } from './components/WebDashboard'
 import { NotFoundPage } from './components/NotFoundPage'
 import './components/SearchLanding.css'
-
-const Hero = lazy(() => import('./Hero').then(module => ({ default: module.Hero })))
 
 const pricingDescription = publicPageSeo.pricing.description
 const comparisonIndexDescription = publicPageSeo.compare.description
 const downloadDescription = publicPageSeo.download.description
 
 const seoByPath: Record<string, SeoConfig> = {
+  '/dashboard': { title: 'Local Dashboard | HeySolvely', description: 'Local dashboard preview.', path: '/dashboard', robots: 'noindex,nofollow' },
   '/': {
     title: publicPageSeo.home.title,
     description: 'Solvely is an on-screen AI tutor for homework help, step-by-step explanations, guidance with notes and code, and lecture transcription.',
@@ -176,11 +174,8 @@ function App() {
     applySeoMetadata(getSeoConfig(path))
   }, [path])
 
-  const onboardingPreviewRoute = import.meta.env.DEV
-    && pathname === '/onboarding'
-    && new URLSearchParams(search).get('test') === '1'
   let page = path === '/' ? <Hero /> : <NotFoundPage />
-  if (onboardingPreviewRoute) page = <Hero />
+  if (import.meta.env.DEV && path === '/dashboard') page = <WebDashboard />
   else if (path === '/refer') page = <ReferralPage />
   else if (path === '/refund-request') page = <RefundRequestPage />
   else if (path === '/support/usage') page = <UsageReviewPage />
@@ -211,11 +206,7 @@ function App() {
     )
   }
 
-  const fallback = path === '/pricing'
-    ? <div className="search-landing feature-detail-page"><SeoNavbar currentPath="/pricing" /><PricingPageBody /></div>
-    : <HomeSeoFallback />
-
-  return <Suspense fallback={fallback}>{page}</Suspense>
+  return page
 }
 
 export default App
